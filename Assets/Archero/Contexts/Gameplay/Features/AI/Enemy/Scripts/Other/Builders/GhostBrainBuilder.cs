@@ -4,6 +4,7 @@ using Archero.Template.Scripts.Utils;
 using Gameplay.Features.AI;
 using Gameplay.Features.AI.Scripts;
 using Gameplay.Features.EntityCore;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;
 

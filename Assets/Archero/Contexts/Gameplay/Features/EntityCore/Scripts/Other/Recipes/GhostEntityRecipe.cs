@@ -4,6 +4,7 @@ using Gameplay.Features.ContactTakeDamage;
 using Gameplay.Features.LifeCycle;
 using Gameplay.Features.MovementFeature;
 using Gameplay.Features.Sensers;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Features.Config.Local;
 using Template.Scripts.Utils;
@@ -17,15 +18,16 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 
         private GhostEntityConfig _ghostEntityConfig;
 
-        public GhostEntityRecipe(IColliderRegistryService colliderRegistryService, IEntityConfigService entityConfigService)
+        public GhostEntityRecipe(IColliderRegistryService colliderRegistryService,
+            IEntityConfigService entityConfigService)
         {
             _colliderRegistryService = colliderRegistryService;
-            
+
             _ghostEntityConfig = entityConfigService.Get<GhostEntityConfig>(Type);
         }
 
         public EntityType Type => EntityType.Ghost;
-        
+
         public void Build(Entity entity)
         {
             entity
@@ -38,7 +40,7 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .AddSystem(new RigidbodyRotationSystem())
                 .AddSystem(new BodyContactsDetectingSystem())
                 .AddSystem(new BodyContactsEntitiesFilterSystem(_colliderRegistryService));
-            
+
             entity
                 .Add(new MaxHealth(_ghostEntityConfig.MaxHealth))
                 .Add(new CurrentHealth(_ghostEntityConfig.MaxHealth))
@@ -52,13 +54,14 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new ContactCollidersBuffer(64))
                 .Add(new ContactEntitiesBuffer(64))
                 .Add(new BodyContactDamage(_ghostEntityConfig.BodyContactDamage))
+                .Add(new Team(TeamsType.Enemies))
                 .AddSystem(new ApplyDamageSystem())
                 .AddSystem(new DeathSystem())
                 .AddSystem(new DeathProcessTimerSystem())
                 .AddSystem(new DealDamageContactSystem())
                 .AddSystem(new DisableCollidersOnDeathSystem())
                 .AddSystem(new SelfReleaseSystem());
-            
+
             IsDead isDead = entity.Get<IsDead>();
             CurrentHealth currentHealth = entity.Get<CurrentHealth>();
             InDeathProcess inDeathProcess = entity.Get<InDeathProcess>();
@@ -68,17 +71,17 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 
             CanRotate canRotate = new CanRotate();
             canRotate.Add(new FuncCondition(() => !isDead.Value));
-            
+
             MustDie mustDie = new MustDie();
             mustDie.Add(new FuncCondition(() => currentHealth.Value <= 0));
-            
+
             MustSelfRelease mustSelfRelease = new MustSelfRelease();
             mustSelfRelease.Add(new FuncCondition(() => isDead.Value))
                 .Add(new FuncCondition(() => inDeathProcess.Value == false));
-            
+
             CanApplyDamage canApplyDamage = new CanApplyDamage();
             canApplyDamage.Add(new FuncCondition(() => !isDead.Value));
-            
+
             MustDieTriggers mustDieTriggers = new MustDieTriggers();
             mustDieTriggers.On(currentHealth);
 

@@ -48,4 +48,15 @@ namespace Gameplay.Features.Sensers
         {
         }
     }
+    
+    public class IsTouchAnotherTeam : ReactiveVariable<bool>
+    {
+        public IsTouchAnotherTeam()
+        {
+        }
+
+        public IsTouchAnotherTeam(bool value) : base(value)
+        {
+        }
+    }
 }

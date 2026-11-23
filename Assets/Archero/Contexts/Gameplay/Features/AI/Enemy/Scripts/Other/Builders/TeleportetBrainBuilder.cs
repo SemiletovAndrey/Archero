@@ -5,6 +5,7 @@ using Gameplay.Features.AI;
 using Gameplay.Features.AI.Scripts;
 using Gameplay.Features.EntityCore.Features.Energy;
 using Gameplay.Features.MovementFeature;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;
 
@@ -20,6 +21,7 @@ namespace Gameplay.Features.Enemy
 
         public AiStateMachine Build(Entity entity)
         {
+            entity.Add(new Team(TeamsType.Enemies));
             return CreateLowHpEnemyTeleportStateMachine(entity);
         }
         

@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 using Contexts.Scripts.Utilities.Reactive;
 using Gameplay.Features.ApplyDamage;
+using Gameplay.Features.EntityCore;
 using Gameplay.Features.Sensers;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;
 
@@ -9,6 +11,7 @@ namespace Gameplay.Features.ContactTakeDamage
 {
     public class DealDamageContactSystem : IInitializableSystem, IUpdatableSystem
     {
+        private Entity _entity;
         private Buffer<Entity> _contacts;
         private ReactiveVariable<float> _damage;
 
@@ -16,6 +19,7 @@ namespace Gameplay.Features.ContactTakeDamage
 
         public void OnInit(Entity entity)
         {
+            _entity = entity;
             _contacts = entity.Get<ContactEntitiesBuffer>();
             _damage = entity.Get<BodyContactDamage>();
 
@@ -31,10 +35,7 @@ namespace Gameplay.Features.ContactTakeDamage
                 {
                     _processEntities.Add(contactEntity);
 
-                    if (contactEntity.Has<TakeDamageRequest>())
-                    {
-                        contactEntity.Get<TakeDamageRequest>().Invoke(_damage.Value);
-                    }
+                    EntitiesHelper.TryTakeDamageFrom(_entity, contactEntity, _damage.Value);
                 }
             }
 
@@ -46,14 +47,15 @@ namespace Gameplay.Features.ContactTakeDamage
                 }
             }
         }
-        
+
         private bool ContainInContacts(Entity contactEntity)
         {
             for (int i = 0; i < _contacts.Count; i++)
             {
-                if(_contacts.Items[i] == contactEntity)
+                if (_contacts.Items[i] == contactEntity)
                     return true;
             }
+
             return false;
         }
     }

@@ -2,6 +2,7 @@
 using System.Linq;
 using Gameplay.Features.ApplyDamage;
 using Gameplay.Features.Sensers;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using UnityEngine;
 
@@ -27,6 +28,11 @@ namespace Gameplay.Features.AI
                 if (target.TryGet<CanApplyDamage>(out CanApplyDamage canApplyDamage))
                 {
                     result = result && canApplyDamage.Evaluate();
+                }
+
+                if (_source.TryGet<Team>(out var sourceTeam) && target.TryGet<Team>(out var targetTeam))
+                {
+                    result = result && (sourceTeam.Value != targetTeam.Value);
                 }
 
                 result = result && (target != _source);

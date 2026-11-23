@@ -10,6 +10,7 @@ namespace Gameplay.Features.EntityCore.Features.Attack
         private ReactiveEvent _attackDelayEndEvent;
         private Transform _shootPoint;
         private ReactiveVariable<float> _instantAttackDamage;
+        private Entity _entity;
 
         private IDisposable _attackEndDisposable;
         
@@ -22,6 +23,7 @@ namespace Gameplay.Features.EntityCore.Features.Attack
 
         public void OnInit(Entity entity)
         {
+            _entity = entity;
             _attackDelayEndEvent = entity.Get<AttackDelayEndEvent>();
             _shootPoint = entity.Get<ShootPoint>().Value;
             _instantAttackDamage = entity.Get<InstantAttackDamage>();
@@ -36,7 +38,7 @@ namespace Gameplay.Features.EntityCore.Features.Attack
 
         private void OnAttackDelayEnd()
         {
-            ProjectileArgs projectileArgs = new ProjectileArgs(_shootPoint.forward, _instantAttackDamage.Value);
+            ProjectileArgs projectileArgs = new ProjectileArgs(_shootPoint.forward, _instantAttackDamage.Value, _entity);
             _entityFactory.Create(EntityType.Projectile, _shootPoint.position, projectileArgs);
         }
     }

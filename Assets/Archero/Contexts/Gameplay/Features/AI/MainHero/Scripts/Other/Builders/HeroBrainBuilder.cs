@@ -3,6 +3,7 @@ using Gameplay.Features.AI.Scripts;
 using Gameplay.Features.EntityCore.Features.Attack;
 using Gameplay.Features.MovementFeature;
 using Gameplay.Features.Sensers;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Features.NewInputFeature;
 using Template.Scripts.Utils;
@@ -39,6 +40,10 @@ namespace Gameplay.Features.AI.MainHero
 
             AiStateMachine root = new AiStateMachine();
             root.AddState(parallelState);
+
+            entity
+                .Add(new IsMainHero())
+                .Add(new Team(TeamsType.MainHero));
 
             return root;
         }
@@ -106,6 +111,5 @@ namespace Gameplay.Features.AI.MainHero
 
             return Quaternion.Angle(self.rotation, toTarget) < AttackAngleThreshold;
         }
-
     }
 }
