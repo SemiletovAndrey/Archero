@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Gameplay.Features.GameplayStateMachine
+namespace Gameplay.Features.StateMachine
 {
     public abstract class ParallelState<TState> : State where TState : class, IState
     {

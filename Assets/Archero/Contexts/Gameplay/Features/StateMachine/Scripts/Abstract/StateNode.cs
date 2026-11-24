@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Gameplay.Features.GameplayStateMachine
+namespace Gameplay.Features.StateMachine
 {
     public class StateNode<TState> where TState : class, IState
     {

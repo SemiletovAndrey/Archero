@@ -19,8 +19,7 @@ namespace Gameplay.Features.AI
     {
         private readonly IAiBrainContext _aiBrainContext;
         private readonly Dictionary<EntityType, IBrainBuilder> _builders;
-
-        // Zenject умеет инжектить List<T>, а IEnumerable<T> нет
+        
         public BrainsFactory(IAiBrainContext aiBrainContext, List<IBrainBuilder> builders)
         {
             _aiBrainContext = aiBrainContext;

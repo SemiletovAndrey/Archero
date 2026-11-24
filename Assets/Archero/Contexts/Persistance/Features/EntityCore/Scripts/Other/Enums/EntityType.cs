@@ -7,5 +7,6 @@
         Hero = 2,
         Projectile = 3,
         Teleportator = 4,
+        ContactTrigger = 5,
     }
 }

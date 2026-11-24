@@ -12,3 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c95439befd34115829e3e33ac5837a1, type: 3}
   m_Name: LevelConfig 3
   m_EditorClassIdentifier: Assembly-CSharp::Persistance.Features.LevelProgression.LevelConfig
+  _stageConfigs:
+  - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}
+  - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}
+  - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}

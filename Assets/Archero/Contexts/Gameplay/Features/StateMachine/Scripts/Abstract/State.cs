@@ -1,6 +1,6 @@
 ﻿using Contexts.Scripts.Utilities.Reactive;
 
-namespace Gameplay.Features.GameplayStateMachine
+namespace Gameplay.Features.StateMachine
 {
     public abstract class State : IState
     {

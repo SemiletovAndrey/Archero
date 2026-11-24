@@ -13,6 +13,7 @@ namespace Gameplay.Features.EntityCore
             Container.BindInterfacesTo<HeroEntityRecipe>().AsSingle();
             Container.BindInterfacesTo<ProjectileEntityRecipe>().AsSingle();
             Container.BindInterfacesTo<TeleportatorEntityRecipe>().AsSingle();
+            Container.BindInterfacesTo<ContactTriggerEntityRecipe>().AsSingle();
         }
     }
 }

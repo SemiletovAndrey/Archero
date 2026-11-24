@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Gameplay.Features.GameplayStateMachine;
+using Gameplay.Features.StateMachine;
 
 namespace Gameplay.Features.AI
 {

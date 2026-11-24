@@ -1,6 +1,6 @@
 ﻿using Template.Scripts.Utils;
 
-namespace Gameplay.Features.GameplayStateMachine
+namespace Gameplay.Features.StateMachine
 {
     public class StateTransition<TState> where TState : class, IState
     {

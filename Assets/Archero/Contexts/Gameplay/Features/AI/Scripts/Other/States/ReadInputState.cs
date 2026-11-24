@@ -1,5 +1,5 @@
 ﻿using Contexts.Scripts.Utilities.Reactive;
-using Gameplay.Features.GameplayStateMachine;
+using Gameplay.Features.StateMachine;
 using Gameplay.Features.MovementFeature;
 using Persistance.Features.EntityCore;
 using Template.Features.NewInputFeature;

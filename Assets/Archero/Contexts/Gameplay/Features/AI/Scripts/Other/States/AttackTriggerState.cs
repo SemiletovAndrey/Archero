@@ -1,6 +1,6 @@
 ﻿using Contexts.Scripts.Utilities.Reactive;
 using Gameplay.Features.EntityCore.Features.Attack;
-using Gameplay.Features.GameplayStateMachine;
+using Gameplay.Features.StateMachine;
 using Persistance.Features.EntityCore;
 
 namespace Gameplay.Features.AI

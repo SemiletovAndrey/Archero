@@ -1,4 +1,5 @@
-﻿using Gameplay.Features.ApplyDamage;
+﻿using Gameplay.Features.AI;
+using Gameplay.Features.ApplyDamage;
 using Gameplay.Features.EntityCore.Features.Attack;
 using Gameplay.Features.LifeCycle;
 using Gameplay.Features.MovementFeature;
@@ -66,6 +67,7 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new AttackCooldownInitialTime(_heroEntityConfig.AttackCooldown))
                 .Add(new AttackCooldownCurrentTime())
                 .Add(new InAttackCooldown())
+                .Add(new CurrentTarget())
                 .AddSystem(new StartAttackSystem())
                 .AddSystem(new AttackProcessTimerSystem())
                 .AddSystem(new EndAttackSystem())

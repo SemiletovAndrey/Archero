@@ -4,7 +4,7 @@ using System.Linq;
 using Template.Scripts.Utils;
 using UnityEngine;
 
-namespace Gameplay.Features.GameplayStateMachine
+namespace Gameplay.Features.StateMachine
 {
     public abstract class StateMachine<TState> : State, IUpdatableState, IDisposable where TState : class, IState
     {
@@ -93,11 +93,9 @@ namespace Gameplay.Features.GameplayStateMachine
 
         private void SwitchState(StateNode<TState> nextState)
         {
-            Debug.Log($"Switch state from {_currentState?.State} to {nextState.State}");
             _currentState?.State.Exit();
             _currentState = nextState;
             _currentState.State.Enter();
-            
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Gameplay.Features.AI;
 using Gameplay.Features.EntityCore;
+using Gameplay.Features.Stages;
 using Persistance.Features.EntityCore;
 using Persistance.Features.GameLoopFeature;
 using Template.Features.ClassFactory;
@@ -24,6 +25,8 @@ namespace Gameplay.Scripts
             Container.Bind<TestGameplay>().FromInstance(_testGameplay).AsSingle();
 
             Container.BindInterfacesAndSelfTo<GameplaySceneEntryPoint>().AsSingle().NonLazy();
+            
+            Container.Bind<IGameplaySessionService>().To<GameplaySessionService>().AsSingle();
         }
 
         protected override void AddFeatures()
@@ -33,6 +36,7 @@ namespace Gameplay.Scripts
             AddFeature<GameLoopFeature>();
             AddFeature<GameplayEntityCoreFeature>();
             AddFeature<AiBrainFeature>();
+            AddFeature<StageFeature>();
         }
     }
 }

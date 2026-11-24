@@ -1,4 +1,4 @@
-﻿using Gameplay.Features.GameplayStateMachine;
+﻿using Gameplay.Features.StateMachine;
 
 namespace Gameplay.Features.AI
 {

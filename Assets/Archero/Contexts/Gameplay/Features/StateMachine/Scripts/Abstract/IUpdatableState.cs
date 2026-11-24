@@ -1,4 +1,4 @@
-﻿namespace Gameplay.Features.GameplayStateMachine
+﻿namespace Gameplay.Features.StateMachine
 {
     public interface IUpdatableState : IState
     {
