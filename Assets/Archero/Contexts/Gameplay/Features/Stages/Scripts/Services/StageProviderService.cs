@@ -1,5 +1,6 @@
 ﻿using System;
 using Contexts.Scripts.Utilities.Reactive;
+using Gameplay.Features.GameplayStates;
 using Gameplay.Scripts;
 using Persistance.Features.LevelProgression;
 using Template.Features.Config.Local;
@@ -10,11 +11,14 @@ namespace Gameplay.Features.Stages
     public class StageProviderService : IStageProviderService, IDisposable
     {
         private ReactiveVariable<int> _currentStageNumber = new ReactiveVariable<int>();
+        private ReactiveVariable<StageResults> _currentStageResult = new ReactiveVariable<StageResults>();
         private LevelConfig _levelConfig;
 
         private IStagesFactory _stagesFactory;
 
         private IStage _currentStage;
+
+        private IDisposable _stageEndedDisposable;
 
         public StageProviderService(IGameplaySessionService session, IStagesFactory stagesFactory,
             ILocalConfigService localConfigService)
@@ -24,6 +28,7 @@ namespace Gameplay.Features.Stages
         }
 
         public IReadOnlyVariable<int> CurrentStageNumber => _currentStageNumber;
+        public IReadOnlyVariable<StageResults> CurrentStageResult => _currentStageResult;
         public int StagesCount => _levelConfig.StageConfigs.Count;
 
         public bool HasNextStage() => CurrentStageNumber.Value < StagesCount;
@@ -31,6 +36,7 @@ namespace Gameplay.Features.Stages
         public void Dispose()
         {
             _currentStage?.Dispose();
+            _stageEndedDisposable?.Dispose();
         }
 
         public void SwitchToNextStage()
@@ -42,12 +48,14 @@ namespace Gameplay.Features.Stages
                 CleanupCurrent();
 
             _currentStageNumber.Value++;
+            _currentStageResult.Value = StageResults.Uncompleted;
 
             _currentStage = _stagesFactory.Create(_levelConfig.StageConfigs[_currentStageNumber.Value - 1]);
         }
 
         public void StartCurrent()
         {
+            _stageEndedDisposable = _currentStage.CompletedEvent.Subscribe(OnStageCompleted);
             _currentStage.Start();
         }
 
@@ -59,6 +67,11 @@ namespace Gameplay.Features.Stages
         public void CleanupCurrent()
         {
             _currentStage.Cleanup();
+        }
+        
+        private void OnStageCompleted()
+        {
+            _currentStageResult.Value = StageResults.Completed;
         }
     }
 }

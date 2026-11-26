@@ -1,5 +1,7 @@
 ﻿using Gameplay.Features.AI;
 using Gameplay.Features.EntityCore;
+using Gameplay.Features.GameplayStates;
+using Gameplay.Features.MainHero;
 using Gameplay.Features.Stages;
 using Persistance.Features.EntityCore;
 using Persistance.Features.GameLoopFeature;
@@ -12,8 +14,6 @@ namespace Gameplay.Scripts
 {
     public class GameplaySceneInstaller : BaseInstaller
     {
-        [SerializeField] private TestGameplay _testGameplay;
-
         public override void InstallBindings()
         {
             Container.Bind<IClassFactory>().To<ClassFactory>().AsSingle();
@@ -21,8 +21,6 @@ namespace Gameplay.Scripts
             base.InstallBindings();
 
             Container.BindInstance(new SceneFeatureSet(GetFeatures())).AsSingle();
-
-            Container.Bind<TestGameplay>().FromInstance(_testGameplay).AsSingle();
 
             Container.BindInterfacesAndSelfTo<GameplaySceneEntryPoint>().AsSingle().NonLazy();
             
@@ -36,6 +34,8 @@ namespace Gameplay.Scripts
             AddFeature<GameLoopFeature>();
             AddFeature<GameplayEntityCoreFeature>();
             AddFeature<AiBrainFeature>();
+            AddFeature<MainHeroFeature>();
+            AddFeature<GameplayStatesFeature>();
             AddFeature<StageFeature>();
         }
     }

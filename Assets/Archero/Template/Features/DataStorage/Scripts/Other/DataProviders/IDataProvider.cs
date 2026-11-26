@@ -4,10 +4,10 @@ namespace Template.Features.DataStorage
 {
     public interface IDataProvider
     {
-        public UniTask<bool> TryLoad();
-        public UniTask Save();
-        public UniTask Reset();
-        public UniTask<bool> Exists();
+        public UniTask<bool> TryLoadAsync();
+        public UniTask SaveAsync();
+        public UniTask ResetAsync();
+        public UniTask<bool> ExistsAsync();
         
     }
 

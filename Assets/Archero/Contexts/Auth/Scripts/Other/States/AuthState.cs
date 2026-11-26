@@ -47,7 +47,7 @@ namespace Template.Features.GameStateMachine
 
             await LoadPlayerData(lifetime);
 
-            _stateMachine.Enter<GameplayState, GamePlayStatePayloads>(new(1));
+            _stateMachine.Enter<MenuState>();
         }
 
         private async UniTask RunSignIn(CancellationToken lifetime)
@@ -73,12 +73,12 @@ namespace Template.Features.GameStateMachine
 
         private async UniTask LoadPlayerData(CancellationToken lifetime)
         {
-            bool exists = await _playerDataProvider.Exists();
+            bool exists = await _playerDataProvider.ExistsAsync();
 
             if (exists)
-                await _playerDataProvider.TryLoad();
+                await _playerDataProvider.TryLoadAsync();
             else
-                _playerDataProvider.Reset();
+                _playerDataProvider.ResetAsync();
         }
     }
 }

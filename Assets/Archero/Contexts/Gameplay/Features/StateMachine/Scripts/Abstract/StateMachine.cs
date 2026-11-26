@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Template.Scripts.Utils;
-using UnityEngine;
 
 namespace Gameplay.Features.StateMachine
 {

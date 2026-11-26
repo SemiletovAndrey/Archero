@@ -17,8 +17,6 @@ namespace Template.Features.NewInputFeature.Scripts.Example
             _actions = new GameInputActions();
 
             BindEvents();
-            
-            Enable();
         }
         
         public void Dispose()

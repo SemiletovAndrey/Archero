@@ -1,7 +1,6 @@
 ﻿using Gameplay.Features.AI;
-using Gameplay.Features.AI.Enemy;
-using Gameplay.Features.AI.MainHero;
 using Gameplay.Features.LifeCycle;
+using Gameplay.Features.MainHero;
 using Gameplay.Features.Stages;
 using Persistance.Features.EntityCore;
 using Template.Features.NewInputFeature;
@@ -15,7 +14,7 @@ namespace Gameplay.Scripts
         [SerializeField] private StageConfig _stageConfig;
         
         private IBrainsFactory _brainsFactory;
-        private IHeroFactory _heroFactory;
+        private IMainHeroFactory _mainHeroFactory;
         private IInputBus _inputBus;
         private IStagesFactory _stagesFactory;
 
@@ -27,17 +26,17 @@ namespace Gameplay.Scripts
 
         [Inject]
         private void Construct(IBrainsFactory brainsFactory, IInputBus inputBus,
-            IStagesFactory stagesFactory, IHeroFactory heroFactory)
+            IStagesFactory stagesFactory, IMainHeroFactory mainHeroFactory)
         {
             _brainsFactory = brainsFactory;
             _inputBus = inputBus;
             _stagesFactory = stagesFactory;
-            _heroFactory = heroFactory;
+            _mainHeroFactory = mainHeroFactory;
         }
 
         public void Run()
         {
-            _testEntity = _heroFactory.Create( Vector3.zero - Vector3.forward * 2);
+            _testEntity = _mainHeroFactory.Create( Vector3.zero - Vector3.forward * 2);
             
             _stage = _stagesFactory.Create(_stageConfig);
             _stage.CompletedEvent.Subscribe(OnCompleted);

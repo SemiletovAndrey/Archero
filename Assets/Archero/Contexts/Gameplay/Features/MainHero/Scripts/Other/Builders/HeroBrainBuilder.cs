@@ -1,4 +1,5 @@
 ﻿using Contexts.Scripts.Utilities.Reactive;
+using Gameplay.Features.AI;
 using Gameplay.Features.AI.Scripts;
 using Gameplay.Features.EntityCore.Features.Attack;
 using Gameplay.Features.MovementFeature;
@@ -9,7 +10,7 @@ using Template.Features.NewInputFeature;
 using Template.Scripts.Utils;
 using UnityEngine;
 
-namespace Gameplay.Features.AI.MainHero
+namespace Gameplay.Features.MainHero
 {
     public class HeroBrainBuilder : IBrainBuilder
     {

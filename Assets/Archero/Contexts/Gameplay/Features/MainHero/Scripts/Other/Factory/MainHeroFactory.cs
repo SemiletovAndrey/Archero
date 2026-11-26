@@ -1,14 +1,15 @@
-﻿using Persistance.Features.EntityCore;
+﻿using Gameplay.Features.AI;
+using Persistance.Features.EntityCore;
 using UnityEngine;
 
-namespace Gameplay.Features.AI.MainHero
+namespace Gameplay.Features.MainHero
 {
-    public sealed class HeroFactory : IHeroFactory
+    public sealed class MainHeroFactory : IMainHeroFactory
     {
         private readonly IEntityFactory _entityFactory;
         private readonly IBrainsFactory _brainsFactory;
 
-        public HeroFactory(IEntityFactory entityFactory, IBrainsFactory brainsFactory)
+        public MainHeroFactory(IEntityFactory entityFactory, IBrainsFactory brainsFactory)
         {
             _entityFactory = entityFactory;
             _brainsFactory = brainsFactory;

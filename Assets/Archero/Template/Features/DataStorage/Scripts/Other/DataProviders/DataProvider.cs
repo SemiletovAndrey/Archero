@@ -46,7 +46,7 @@ namespace Template.Features.DataStorage
                 _readers.Remove(reader);
         }
 
-        public async UniTask<bool> TryLoad()
+        public async UniTask<bool> TryLoadAsync()
         {
             var (success, data) = await _saveLoadService.TryLoad<TData>();
             Data = success ? data : GetOriginData();
@@ -56,25 +56,25 @@ namespace Template.Features.DataStorage
             return success;
         }
         
-        public async UniTask<bool> Exists()
+        public async UniTask<bool> ExistsAsync()
         {
             return await _saveLoadService.Exists<TData>();
         }
         
-        public async UniTask Save()
+        public async UniTask SaveAsync()
         {
             UpdateDataToWriters();
             
             await _saveLoadService.Save(Data);
         }
 
-        public async UniTask Reset()
+        public async UniTask ResetAsync()
         {
             Data = GetOriginData();
             
             SendDataToReaders();
             
-            await Save();
+            await SaveAsync();
         }
 
         protected abstract TData GetOriginData();

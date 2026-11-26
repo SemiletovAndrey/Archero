@@ -1,6 +1,6 @@
 ﻿using System;
 using Contexts.Scripts.Utilities.Reactive;
-using Gameplay.Features.AI.MainHero;
+using Gameplay.Features.MainHero;
 using Gameplay.Features.Sensers;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;

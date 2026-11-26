@@ -1,9 +1,9 @@
 ﻿using Persistance.Features.EntityCore;
 using UnityEngine;
 
-namespace Gameplay.Features.AI.MainHero
+namespace Gameplay.Features.MainHero
 {
-    public interface IHeroFactory
+    public interface IMainHeroFactory
     {
         public Entity Create(Vector3 position);
     }

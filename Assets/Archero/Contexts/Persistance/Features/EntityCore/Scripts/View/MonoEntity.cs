@@ -5,10 +5,8 @@ namespace Persistance.Features.EntityCore
 {
     public class MonoEntity : MonoBehaviour
     {
-        [Tooltip("Unity-компоненты, которые становятся компонентами сущности под своим конкретным типом")]
         [SerializeField] private Component[] _exposed;
-
-        [Tooltip("Заполняется автоматически в редакторе")]
+        
         [SerializeField] private MonoEntityRegistrator[] _registrators;
 
         private Entity _linkedEntity;

@@ -1,6 +1,6 @@
 ﻿using Contexts.Scripts.Utilities.Reactive;
 
-namespace Gameplay.Features.AI.MainHero
+namespace Gameplay.Features.MainHero
 {
     public class IsMainHero
     {
