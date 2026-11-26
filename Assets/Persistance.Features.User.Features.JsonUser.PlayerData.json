@@ -4,5 +4,7 @@
     "Diamond": 10,
     "None": 0
   },
-  "CompletedLevels": []
+  "CompletedLevels": [
+    1
+  ]
 }

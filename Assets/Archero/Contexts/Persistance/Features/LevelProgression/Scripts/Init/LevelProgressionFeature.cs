@@ -8,6 +8,7 @@ namespace Persistance.Features.LevelProgression
         protected override void InstallBindings()
         {
             BindAsSingle<ILevelProgressionService, LevelProgressionService>();
+            BindAsSingle<ILevelSelectionService, LevelSelectionService>();
         }
 
         protected override UniTask InitServices()

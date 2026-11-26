@@ -23,8 +23,6 @@ namespace Gameplay.Scripts
             Container.BindInstance(new SceneFeatureSet(GetFeatures())).AsSingle();
 
             Container.BindInterfacesAndSelfTo<GameplaySceneEntryPoint>().AsSingle().NonLazy();
-            
-            Container.Bind<IGameplaySessionService>().To<GameplaySessionService>().AsSingle();
         }
 
         protected override void AddFeatures()

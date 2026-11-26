@@ -2,6 +2,7 @@
 using Contexts.Gameplay;
 using Cysharp.Threading.Tasks;
 using Gameplay.Scripts;
+using Persistance.Features.LevelProgression;
 using Template.Features.GameFlow.Scripts;
 using Template.Features.GameStateMachine;
 using Template.Features.NewInputFeature;
@@ -19,35 +20,28 @@ namespace Template.Gameplay
         private readonly IFeatureInitializer _featureInitializer;
         private readonly IInputProviderManager _inputProviderManager;
         private readonly ILoadingSystem _loadingSystem;
-        private readonly IGameplaySessionService _gameplaySessionService;
+        private readonly ILevelSelectionService _levelSelectionService;
 
         private LoadedScene _scene;
 
         public GameplayState(ISceneLoader sceneLoader,
             IFeatureInitializer featureInitializer, IInputProviderManager inputProviderManager,
-            ILoadingSystem loadingSystem, IGameplaySessionService gameplaySessionService)
+            ILoadingSystem loadingSystem, ILevelSelectionService levelSelectionService)
         {
             _sceneLoader = sceneLoader;
             _featureInitializer = featureInitializer;
             _inputProviderManager = inputProviderManager;
             _loadingSystem = loadingSystem;
-            _gameplaySessionService = gameplaySessionService;
+            _levelSelectionService = levelSelectionService;
         }
         
         public async UniTask Enter(GamePlayStatePayloads payload, CancellationToken lifetime)
         {
-            _gameplaySessionService.SetLevel(payload.Level);
+            _levelSelectionService.Select(payload.Level);
             
             await _loadingSystem.Show();
 
             await LoadScene(lifetime);
-
-            HandleInputProvider();
-        }
-
-        private void HandleInputProvider()
-        {
-            _inputProviderManager.CreateProvider<ArcheroInputProvider>();
         }
 
         private async UniTask LoadScene(CancellationToken lifetime)

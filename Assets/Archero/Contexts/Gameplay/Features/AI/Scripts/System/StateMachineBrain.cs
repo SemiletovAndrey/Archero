@@ -19,13 +19,16 @@
 
         public void Enable()
         {
+            if (_isEnabled) return;
             _stateMachine.Enter();
             _isEnabled = true;
         }
 
         public void Disable()
         {
+            if (!_isEnabled) return;
             _stateMachine.Exit();
+            _stateMachine.Dispose();
             _isEnabled = false;
         }
 

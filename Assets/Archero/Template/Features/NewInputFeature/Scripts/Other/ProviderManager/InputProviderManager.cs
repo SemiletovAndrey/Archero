@@ -26,6 +26,8 @@ namespace Template.Features.NewInputFeature
             TProvider provider = _classFactory.Create<TProvider>();
 
             _providers[type] = provider;
+            
+            Debug.Log($"Creating provider for {type}");
 
             return provider;
         }

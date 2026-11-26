@@ -2,69 +2,71 @@
 using System.Collections.Generic;
 using Persistance.Features.EntityCore;
 using Persistance.Features.GameLoopFeature;
-using UnityEngine;
 
 namespace Gameplay.Features.AI
 {
     public class AiBrainContext : IDisposable, IAiBrainContext, IGameUpdatable
     {
-        private readonly List<EntityToBrain> _entityToBrains = new List<EntityToBrain>();
-        
+        private readonly List<Entity> _entities = new();
+        private readonly Dictionary<Entity, IBrain> _brains = new();
+
         public void SetFor(Entity entity, IBrain brain)
         {
-            foreach (var entityToBrain in _entityToBrains)
-            {
-                if (entityToBrain.Entity == entity)
-                {
-                    entityToBrain.Brain.Disable();
-                    entityToBrain.Brain.Dispose();
-                    entityToBrain.Brain = brain;
-                    entityToBrain.Brain.Enable();
-                    return;
-                }
-            }
+            if (_brains.TryGetValue(entity, out IBrain old))
+                Release(old);
+            else
+                _entities.Add(entity);
 
-            _entityToBrains.Add(new EntityToBrain(entity, brain));
+            _brains[entity] = brain;
             brain.Enable();
+        }
+
+        public void Remove(Entity entity)
+        {
+            int index = _entities.IndexOf(entity);
+            if (index >= 0) RemoveAt(index);
         }
 
         public void Update(float deltaTime)
         {
-            for (int i = 0; i < _entityToBrains.Count; i++)
+            for (int i = 0; i < _entities.Count; i++)
             {
-                if (_entityToBrains[i].Entity.IsAlive == false)
+                Entity entity = _entities[i];
+
+                if (!entity.IsAlive)
                 {
-                    int lasIndex = _entityToBrains.Count - 1;
-                    _entityToBrains[i].Brain.Disable();
-                    _entityToBrains[i] = _entityToBrains[lasIndex];
-                    _entityToBrains.RemoveAt(lasIndex);
-                    i--;
+                    RemoveAt(i--);
                     continue;
                 }
 
-                _entityToBrains[i].Brain.Update(deltaTime);
+                _brains[entity].Update(deltaTime);
             }
         }
-        
+
+        private void RemoveAt(int index)
+        {
+            Entity entity = _entities[index];
+            IBrain brain = _brains[entity];
+
+            int last = _entities.Count - 1;
+            _entities[index] = _entities[last];
+            _entities.RemoveAt(last);
+            _brains.Remove(entity);
+
+            Release(brain);
+        }
+
+        private static void Release(IBrain brain)
+        {
+            brain.Disable();
+            brain.Dispose();
+        }
+
         public void Dispose()
         {
-            foreach (var entityToBrain in _entityToBrains)
-            {
-                entityToBrain.Brain.Dispose();
-            }
-            _entityToBrains.Clear();
-        }
-
-        private class EntityToBrain
-        {
-            public Entity Entity;
-            public IBrain Brain;
-
-            public EntityToBrain(Entity entity, IBrain brain)
-            {
-                Entity = entity;
-                Brain = brain;
-            }
+            foreach (IBrain brain in _brains.Values) Release(brain);
+            _brains.Clear();
+            _entities.Clear();
         }
     }
 }

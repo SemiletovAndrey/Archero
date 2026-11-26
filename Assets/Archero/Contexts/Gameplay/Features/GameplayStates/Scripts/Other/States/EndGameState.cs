@@ -1,6 +1,7 @@
 ﻿using Gameplay.Features.StateMachine;
 using Template.Features.NewInputFeature;
 using Template.Features.NewInputFeature.Scripts.Example;
+using UnityEngine;
 
 namespace Gameplay.Features.GameplayStates
 {
@@ -16,7 +17,6 @@ namespace Gameplay.Features.GameplayStates
         public override void Enter()
         {
             base.Enter();
-            
             _inputProviderManager.GetProvider<ArcheroInputProvider>().Disable();
         }
 

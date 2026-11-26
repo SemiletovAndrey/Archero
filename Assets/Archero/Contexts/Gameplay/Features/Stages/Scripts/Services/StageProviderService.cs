@@ -20,11 +20,11 @@ namespace Gameplay.Features.Stages
 
         private IDisposable _stageEndedDisposable;
 
-        public StageProviderService(IGameplaySessionService session, IStagesFactory stagesFactory,
+        public StageProviderService(ILevelSelectionService levelSelectionService, IStagesFactory stagesFactory,
             ILocalConfigService localConfigService)
         {
             _stagesFactory = stagesFactory;
-            _levelConfig = localConfigService.GetConfig<LevelsListConfig>().GetBy(session.Level);
+            _levelConfig = localConfigService.GetConfig<LevelsListConfig>().GetBy(levelSelectionService.Level);
         }
 
         public IReadOnlyVariable<int> CurrentStageNumber => _currentStageNumber;

@@ -16,30 +16,30 @@ namespace Gameplay.Features.GameplayStates
         private readonly IPreparationTriggerService _preparationTriggerService;
         private readonly IStageProviderService _stageProviderService;
         private readonly ILevelProgressionService _levelProgressionService;
-        private readonly IGameplaySessionService _gameplaySessionService;
+        private readonly ILevelSelectionService _levelSelectionService;
         private readonly IDataProvider<PlayerData> _dataProvider;
         private readonly IGameStateMachine _gameStateMachine;
         private readonly IInputProviderManager _inputProviderManager;
         private readonly IMainHeroHolderService _mainHeroHolderService;
 
         public GameplayStatesFactory(IPreparationTriggerService preparationTriggerService,
-            IStageProviderService stageProviderService, ILevelProgressionService levelProgressionService,
-            IGameplaySessionService gameplaySessionService, IDataProvider<PlayerData> dataProvider,
-            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager, IMainHeroHolderService mainHeroHolderService)
+            IStageProviderService stageProviderService, ILevelProgressionService levelProgressionService, 
+            IDataProvider<PlayerData> dataProvider,
+            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager, IMainHeroHolderService mainHeroHolderService, ILevelSelectionService levelSelectionService)
         {
             _preparationTriggerService = preparationTriggerService;
             _stageProviderService = stageProviderService;
-            _gameplaySessionService = gameplaySessionService;
             _dataProvider = dataProvider;
             _gameStateMachine = gameStateMachine;
             _inputProviderManager = inputProviderManager;
             _mainHeroHolderService = mainHeroHolderService;
+            _levelSelectionService = levelSelectionService;
             _levelProgressionService = levelProgressionService;
         }
 
         public PreparationState CreatePreparationState()
         {
-            return new PreparationState(_preparationTriggerService);
+            return new PreparationState(_preparationTriggerService, _inputProviderManager);
         }
 
         public StageProcessState CreateStageProcessState()
@@ -49,7 +49,7 @@ namespace Gameplay.Features.GameplayStates
 
         public WinState CreateWinState()
         {
-            return new WinState(_inputProviderManager, _levelProgressionService, _gameplaySessionService, _dataProvider,
+            return new WinState(_inputProviderManager, _levelProgressionService, _levelSelectionService, _dataProvider,
                 _gameStateMachine);
         }
 

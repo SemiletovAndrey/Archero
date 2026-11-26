@@ -13,16 +13,16 @@ namespace Gameplay.Features.GameplayStates
     public class WinState : EndGameState, IUpdatableState
     {
         private readonly ILevelProgressionService _levelProgressionService;
-        private readonly IGameplaySessionService _gameplaySessionService;
+        private readonly ILevelSelectionService _levelSelectionService;
         private readonly IDataProvider<PlayerData> _dataProvider;
         private readonly IGameStateMachine _gameStateMachine;
-        
+
         public WinState(IInputProviderManager inputProviderManager, ILevelProgressionService levelProgressionService,
-            IGameplaySessionService gameplaySessionService, IDataProvider<PlayerData> dataProvider,
+            ILevelSelectionService levelSelectionService, IDataProvider<PlayerData> dataProvider,
             IGameStateMachine gameStateMachine) : base(inputProviderManager)
         {
             _levelProgressionService = levelProgressionService;
-            _gameplaySessionService = gameplaySessionService;
+            _levelSelectionService = levelSelectionService;
             _dataProvider = dataProvider;
             _gameStateMachine = gameStateMachine;
         }
@@ -30,10 +30,10 @@ namespace Gameplay.Features.GameplayStates
         public override void Enter()
         {
             base.Enter();
-            
+
             Debug.Log($"WIN");
-            
-            _levelProgressionService.AddLevelToCompleted(_gameplaySessionService.Level);
+
+            _levelProgressionService.AddLevelToCompleted(_levelSelectionService.Level);
 
             _dataProvider.SaveAsync().Forget();
 

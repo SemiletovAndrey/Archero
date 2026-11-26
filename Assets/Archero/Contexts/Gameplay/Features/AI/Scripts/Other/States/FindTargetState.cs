@@ -9,6 +9,9 @@ namespace Gameplay.Features.AI
         private ITargetSelector _targetSelector;
         private IEntityWorld _entityWorld;
         private ReactiveVariable<Entity> _currentTarget;
+        
+        private const float RetargetInterval = 0.2f;
+        private float _timer;
 
         public FindTargetState(ITargetSelector targetSelector, IEntityWorld entityWorld,
             Entity entity)
@@ -17,10 +20,27 @@ namespace Gameplay.Features.AI
             _entityWorld = entityWorld;
             _currentTarget = entity.Get<CurrentTarget>();
         }
+        
+        public override void Enter()
+        {
+            base.Enter();
+            _timer = 0f;
+        }
+        
 
         public void Update(float deltaTime)
         {
-            _currentTarget.Value = _targetSelector.SelectTargetFrom(_entityWorld.Entities);
+            Entity current = _currentTarget.Value;
+            if (current != null && !current.IsAlive)
+                _currentTarget.Value = null;
+
+            _timer -= deltaTime;
+            if (_timer > 0f) return;
+            _timer = RetargetInterval;
+
+            Entity target = _targetSelector.SelectTargetFrom(_entityWorld.Entities);
+            if (_currentTarget.Value != target)
+                _currentTarget.Value = target;
         }
     }
 }
