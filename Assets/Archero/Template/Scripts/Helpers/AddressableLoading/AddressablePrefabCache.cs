@@ -12,7 +12,8 @@ namespace Domain.AddressableLoading
         {
             public readonly string Key;
 
-            public UniTask LoadTask;
+            public readonly UniTaskCompletionSource LoadCompletion = new();
+
             public AddressableLoadResult Result;
             public bool IsLoaded;
 
@@ -52,7 +53,6 @@ namespace Domain.AddressableLoading
             if (!_entries.TryGetValue(key, out CacheEntry entry))
                 return;
 
-            // Защита от Release без парного Acquire
             if (entry.Users > 0)
                 entry.Users--;
 
@@ -93,8 +93,8 @@ namespace Domain.AddressableLoading
             if (!_entries.TryGetValue(key, out CacheEntry entry))
             {
                 entry = new CacheEntry(key);
-                entry.LoadTask = LoadInto(entry).Preserve();
                 _entries[key] = entry;
+                LoadInto(entry).Forget();
             }
 
             entry.Users++;
@@ -103,7 +103,7 @@ namespace Domain.AddressableLoading
 
             try
             {
-                await entry.LoadTask.AttachExternalCancellation(ct);
+                await entry.LoadCompletion.Task.AttachExternalCancellation(ct);
 
                 if (entry.Discarded)
                     throw new OperationCanceledException($"Prefab '{key}' was released while loading.");
@@ -114,7 +114,7 @@ namespace Domain.AddressableLoading
             {
                 entry.Users--;
 
-                if (entry.LoadTask.Status == UniTaskStatus.Faulted)
+                if (entry.LoadCompletion.Task.Status == UniTaskStatus.Faulted)
                     Discard(entry);
                 else
                     TryDiscard(entry);
@@ -123,18 +123,27 @@ namespace Domain.AddressableLoading
             }
         }
 
-        private static async UniTask LoadInto(CacheEntry entry)
+        private static async UniTaskVoid LoadInto(CacheEntry entry)
         {
-            entry.Result = await AddressableObjectLoader.LoadAsset(entry.Key);
-            entry.IsLoaded = true;
-
-            if (entry.Discarded)
+            try
             {
-                entry.IsLoaded = false;
-                AddressableObjectLoader.Release(entry.Result);
+                entry.Result = await AddressableObjectLoader.LoadAsset(entry.Key);
+                entry.IsLoaded = true;
+
+                if (entry.Discarded)
+                {
+                    entry.IsLoaded = false;
+                    AddressableObjectLoader.Release(entry.Result);
+                }
+
+                entry.LoadCompletion.TrySetResult();
+            }
+            catch (Exception e)
+            {
+                entry.LoadCompletion.TrySetException(e);
             }
         }
-
+        
         private void TryDiscard(CacheEntry entry)
         {
             if (entry.Users > 0 || entry.Pinned)
