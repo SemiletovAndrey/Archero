@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.EntityCore.HeroEntityConfig
   <MoveSpeed>k__BackingField: 9
   <RotationSpeed>k__BackingField: 900
-  <AttackProcessTime>k__BackingField: 1.5
-  <AttackDelayTime>k__BackingField: 0.75
+  <AttackProcessTime>k__BackingField: 1.3
+  <AttackDelayTime>k__BackingField: 0.66
   <AttackCooldown>k__BackingField: 1
   <InstantAttackDamage>k__BackingField: 50
   <MaxHealth>k__BackingField: 100
+  <DeathProcessInitialTime>k__BackingField: 2

@@ -15,20 +15,24 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
     {
         public EntityType Type => EntityType.Projectile;
         
+        private ProjectileEntityConfig _projectileEntityConfig;
+        
         private IColliderRegistryService _colliderRegistryService;
 
-        public ProjectileEntityRecipe(IColliderRegistryService colliderRegistryService)
+        public ProjectileEntityRecipe(IColliderRegistryService colliderRegistryService, IEntityConfigService entityConfigService)
         {
             _colliderRegistryService = colliderRegistryService;
+            
+            _projectileEntityConfig = entityConfigService.Get<ProjectileEntityConfig>(Type);
         }
 
         public void Build(Entity entity, ProjectileArgs args)
         {
             entity
                 .Add(new MoveDirection(args.Direction))
-                .Add(new MoveSpeed(10))
+                .Add(new MoveSpeed(_projectileEntityConfig.MoveSpeed))
                 .Add(new RotationDirection(args.Direction))
-                .Add(new RotationSpeed(9999))
+                .Add(new RotationSpeed(_projectileEntityConfig.RotationSpeed))
                 .Add(new IsMoving())
                 .AddSystem(new RigidbodyMovementSystem())
                 .AddSystem(new RigidbodyRotationSystem())
