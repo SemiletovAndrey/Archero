@@ -11,6 +11,8 @@ namespace Persistance.Features.EntityCore
         public EntityState State { get; internal set; }
         public bool IsAlive => State == EntityState.Active;
 
+        public event Action<Entity> Initialized;
+
         internal int WorldIndex = -1;
 
         private readonly EntityWorld _world;
@@ -137,6 +139,8 @@ namespace Persistance.Features.EntityCore
 
             for (int i = 0; i < _systems.Count; i++)
                 _world.Schedule(this, _systems[i]);
+            
+            Initialized?.Invoke(this);
         }
 
         internal void Deactivate()

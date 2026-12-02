@@ -47,7 +47,7 @@ namespace Template.Features.GameStateMachine
 
             await LoadPlayerData(lifetime);
 
-            _stateMachine.Enter<MenuState>();
+            _stateMachine.Enter<GameplayState, GamePlayStatePayloads>(new(1));
         }
 
         private async UniTask RunSignIn(CancellationToken lifetime)

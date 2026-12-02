@@ -1,0 +1,363 @@
+fileFormatVersion: 2
+guid: 58d8d345cd4db5e4bbb08e206d9557bd
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324681
+  packageName: Stylized Yellow Duck Character
+  packageVersion: 1.0.0
+  assetPath: Assets/aseed/yellow duck/Mesh/yellow duck.fbx
+  uploadId: 892678
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: damage
+      takeName: Armature|damage
+      internalID: -1118377678393440193
+      firstFrame: 0
+      lastFrame: 13
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: defeat
+      takeName: Armature|defeat
+      internalID: -1139559589974317326
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: idle
+      takeName: Armature|idle
+      internalID: -1978303741906493279
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: waik
+      takeName: Armature|waik
+      internalID: 8010306163564124016
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: yellow duck(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Armature
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Bone
+      parentName: Armature
+      position: {x: -1.2935214e-20, y: -0.00007023439, z: 0.0012621918}
+      rotation: {x: 0.80333155, y: 0.000000070992925, z: 0.00000009576454, w: 0.5955321}
+      scale: {x: 1, y: 0.99999976, z: 0.99999976}
+    - name: Bone.001
+      parentName: Bone
+      position: {x: -1.29352186e-20, y: 0.00083503115, z: 3.7252902e-11}
+      rotation: {x: -0.14693633, y: -0.00000011791535, z: -0.000000017516154, w: 0.989146}
+      scale: {x: 1, y: 1.0000004, z: 1.0000004}
+    - name: head
+      parentName: Bone.001
+      position: {x: -0, y: 0.0017767783, z: -5.8775e-41}
+      rotation: {x: -0, y: 1.4210853e-14, z: -0, w: 1}
+      scale: {x: 1, y: 0.9999996, z: 0.9999996}
+    - name: Bone.003.L
+      parentName: Bone.001
+      position: {x: -0.0001405143, y: 0.0017085919, z: -9.161436e-12}
+      rotation: {x: 0.00000031292439, y: -0.0000003706192, z: 0.80646133, w: 0.59128684}
+      scale: {x: 1.0000001, y: 1.0000005, z: 0.9999996}
+    - name: Bone.004.L
+      parentName: Bone.003.L
+      position: {x: 3.7252795e-11, y: 0.0006194847, z: 2.2204459e-17}
+      rotation: {x: -0.000000102196196, y: 0.0000000033576835, z: -0.11571257, w: 0.9932828}
+      scale: {x: 1.0000018, y: 1.0000021, z: 1.0000007}
+    - name: Bone.004.L.001
+      parentName: Bone.004.L
+      position: {x: -1.4901184e-10, y: 0.0008908019, z: 3.5527136e-17}
+      rotation: {x: 0.00000008243902, y: 0.00000027085898, z: -0.0053893276, w: 0.9999855}
+      scale: {x: 1.0000013, y: 1.0000012, z: 1.0000001}
+    - name: Bone.003.R
+      parentName: Bone.001
+      position: {x: 0.0001405143, y: 0.0017085919, z: -9.1614485e-12}
+      rotation: {x: 0.0000003054738, y: 0.00000038934002, z: -0.8064614, w: 0.59128684}
+      scale: {x: 1.0000006, y: 1.0000001, z: 0.9999996}
+    - name: Bone.004.R
+      parentName: Bone.003.R
+      position: {x: -3.7252795e-11, y: 0.0006194847, z: 1.7763568e-17}
+      rotation: {x: -0.00000008407315, y: 0.000000017561142, z: 0.11571221, w: 0.9932828}
+      scale: {x: 1.0000025, y: 1.0000029, z: 1.0000008}
+    - name: Bone.004.R.001
+      parentName: Bone.004.R
+      position: {x: -1.4901139e-10, y: 0.00089080166, z: -1.7763568e-17}
+      rotation: {x: 0.000000050636192, y: -0.00000023722843, z: 0.005389387, w: 0.99998546}
+      scale: {x: 1.0000024, y: 1.0000024, z: 0.9999995}
+    - name: Bone.005
+      parentName: Bone
+      position: {x: -1.29352186e-20, y: 0.00083503115, z: 3.7252902e-11}
+      rotation: {x: -0.14693633, y: -0.00000011791532, z: -0.000000017516165, w: 0.989146}
+      scale: {x: 1, y: 1.0000004, z: 1.0000004}
+    - name: Bone.006.L
+      parentName: Bone
+      position: {x: -0.00043045744, y: -0.00012539933, z: -0.000035307436}
+      rotation: {x: 0.9877036, y: -0.00000032967716, z: -0.0000020828174, w: 0.15633787}
+      scale: {x: 1, y: 1.0000004, z: 1.0000012}
+    - name: Bone.007.L
+      parentName: Bone.006.L
+      position: {x: -3.58547e-11, y: 0.0004887666, z: -2.1760371e-11}
+      rotation: {x: 0.009511426, y: -0.00000004250077, z: -0.0000000058649903, w: 0.99995476}
+      scale: {x: 1, y: 0.9999996, z: 1.0000002}
+    - name: Bone.008.L
+      parentName: Bone.007.L
+      position: {x: -2.7607426e-12, y: 0.00055797125, z: -5.8224714e-12}
+      rotation: {x: -0.6863838, y: 6.2705405e-12, z: 0.0000031092936, w: 0.7272395}
+      scale: {x: 1, y: 1.0000001, z: 1.0000002}
+    - name: tail
+      parentName: Bone
+      position: {x: 1.5355903e-10, y: 0.000241229, z: -0.0006440734}
+      rotation: {x: -0.48313066, y: -0, z: -0.00000011518725, w: 0.87554824}
+      scale: {x: 1, y: 1.0000008, z: 1.0000008}
+    - name: Bone.006.R
+      parentName: Bone
+      position: {x: 0.00043045744, y: -0.00012539938, z: -0.000035307155}
+      rotation: {x: 0.9877036, y: 0.0000002906727, z: 0.0000023239184, w: 0.15633787}
+      scale: {x: 1, y: 1.0000004, z: 1.0000012}
+    - name: Bone.007.R
+      parentName: Bone.006.R
+      position: {x: 2.932176e-11, y: 0.0004887666, z: -1.6055423e-11}
+      rotation: {x: 0.009511426, y: 0.000000037150947, z: 0.0000000033277274, w: 0.99995476}
+      scale: {x: 1, y: 0.9999996, z: 1.0000002}
+    - name: Bone.008.R
+      parentName: Bone.007.R
+      position: {x: 2.7920073e-12, y: 0.00055797125, z: -5.8662407e-12}
+      rotation: {x: -0.6863838, y: 2.8943962e-11, z: -0.000003109257, w: 0.7272395}
+      scale: {x: 1, y: 1.0000001, z: 1.0000002}
+    - name: Take
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: body
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: claw
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: eye
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: haed
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: hat
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: wings
+      parentName: yellow duck(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

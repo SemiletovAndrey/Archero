@@ -6,17 +6,19 @@ namespace Persistance.Features.EntityCore
     public class MonoEntity : MonoBehaviour
     {
         [SerializeField] private Component[] _exposed;
-        
+
         [SerializeField] private MonoEntityRegistrator[] _registrators;
 
+        [SerializeField] private EntityView[] _views;
+
         private Entity _linkedEntity;
-        
+
         public Entity LinkedEntity => _linkedEntity;
-        
+
         public void Setup(Entity entity)
         {
             _linkedEntity = entity;
-            
+
             entity.Add(this);
             entity.Add(transform);
 
@@ -36,10 +38,26 @@ namespace Persistance.Features.EntityCore
                 foreach (MonoEntityRegistrator registrator in _registrators)
                     registrator.Register(entity);
             }
+
+            if (_views != null)
+            {
+                foreach (EntityView view in _views)
+                    view.Link(entity);
+            }
+
+#if UNITY_EDITOR
+            WarnIfBakedListsAreStale();
+#endif
         }
 
         public void Cleanup()
         {
+            if (_linkedEntity != null && _views != null)
+            {
+                foreach (EntityView view in _views)
+                    view.Cleanup(_linkedEntity);
+            }
+
             _linkedEntity = null;
         }
 
@@ -49,13 +67,19 @@ namespace Persistance.Features.EntityCore
             if (Application.isPlaying)
                 return;
 
-            MonoEntityRegistrator[] found = GetComponentsInChildren<MonoEntityRegistrator>(true);
+            RebuildChildrenLists();
+        }
 
-            if (!SameContent(_registrators, found))
-            {
-                _registrators = found;
-                UnityEditor.EditorUtility.SetDirty(this);
-            }
+        private void Reset()
+        {
+            RebuildChildrenLists();
+        }
+
+        [ContextMenu("Rebuild Children Lists")]
+        private void RebuildChildrenLists()
+        {
+            BakeChildren(ref _registrators);
+            BakeChildren(ref _views);
         }
 
         [ContextMenu("Expose Rigidbody / Colliders / Animator")]
@@ -71,7 +95,31 @@ namespace Persistance.Features.EntityCore
             UnityEditor.EditorUtility.SetDirty(this);
         }
 
-        private static bool SameContent(MonoEntityRegistrator[] a, MonoEntityRegistrator[] b)
+        private void BakeChildren<T>(ref T[] field) where T : Component
+        {
+            T[] found = GetComponentsInChildren<T>(true);
+
+            if (SameContent(field, found))
+                return;
+
+            field = found;
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+
+        private void WarnIfBakedListsAreStale()
+        {
+            int registrators = GetComponentsInChildren<MonoEntityRegistrator>(true).Length;
+            int views = GetComponentsInChildren<EntityView>(true).Length;
+
+            if (registrators != (_registrators?.Length ?? 0) || views != (_views?.Length ?? 0))
+            {
+                Debug.LogWarning(
+                    $"{name}: списки registrators/views устарели. Выбери 'Rebuild Children Lists' в меню компонента MonoEntity.",
+                    this);
+            }
+        }
+
+        private static bool SameContent<T>(T[] a, T[] b) where T : Component
         {
             if (a == null || a.Length != b.Length)
                 return false;
