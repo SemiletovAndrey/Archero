@@ -6,9 +6,7 @@ using Gameplay.Features.MovementFeature;
 using Gameplay.Features.Sensers;
 using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
-using Template.Features.Config.Local;
 using Template.Scripts.Utils;
-using UnityEngine;
 
 namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 {

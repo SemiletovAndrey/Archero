@@ -3,7 +3,6 @@ using Contexts.Scripts.Utilities.Reactive;
 using Gameplay.Features.LifeCycle;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;
-using UnityEngine;
 
 namespace Gameplay.Features.ApplyDamage
 {
@@ -43,7 +42,6 @@ namespace Gameplay.Features.ApplyDamage
             
             _health.Value = MathF.Max(_health.Value - damage, 0);
             _damageEvent.Invoke(damage);
-            Debug.Log($"CurrentHealth {_health.Value} health");
         }
     }
 }

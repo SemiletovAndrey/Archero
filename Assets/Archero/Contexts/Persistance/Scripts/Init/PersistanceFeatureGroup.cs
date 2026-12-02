@@ -1,4 +1,5 @@
-﻿using Persistance.Features.LevelProgression;
+﻿using Game.GameCore.Features.VFX;
+using Persistance.Features.LevelProgression;
 using Persistence.Features.AuthProvider;
 using Persistance.Features.User.Features.JsonUser;
 using Persistance.Features.Wallet;
@@ -16,6 +17,7 @@ namespace _Archero.Contexts.Persistance.Scripts.Init
             AddFeature<WalletFeature>();
             AddFeature<JsonUserFeature>();
             AddFeature<LevelProgressionFeature>();
+            AddFeature<VFXFeatureInitCommand>();
         }
     }
 }
