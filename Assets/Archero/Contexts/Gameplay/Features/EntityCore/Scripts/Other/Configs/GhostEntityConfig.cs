@@ -11,5 +11,6 @@ namespace Gameplay.Features.EntityCore
         [field: SerializeField] public float MaxHealth { get; private set; } = 100;
         [field: SerializeField] public float BodyContactDamage { get; private set; } = 50;
         [field: SerializeField] public float DeathProcessTime { get; private set; } = 2;
+        [field: SerializeField] public float SpawnProcessTime { get; private set; } = 2;
     }
 }

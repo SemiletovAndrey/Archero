@@ -17,3 +17,4 @@ MonoBehaviour:
   <MaxHealth>k__BackingField: 100
   <BodyContactDamage>k__BackingField: 50
   <DeathProcessTime>k__BackingField: 2
+  <SpawnProcessTime>k__BackingField: 0.83

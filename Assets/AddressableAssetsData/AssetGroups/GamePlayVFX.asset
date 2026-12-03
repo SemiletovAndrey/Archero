@@ -10,13 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
-  m_Name: GamePlayVFX
+  m_Name: GameplayVFX
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
-  m_GroupName: GamePlayVFX
+  m_GroupName: GameplayVFX
   m_GUID: 8bbaacfb76626a34bbd51c19469849ab
   m_SerializeEntries:
+  - m_GUID: 8f3db2ef4b3fd674eafb97a117b99408
+    m_Address: Prefab_VFX_MagicCircleSpawnGhost
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bfbeddd8307f4e441aa8ae4537bf45ad
     m_Address: Prefab_VFX_BulletExplosionGreen
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c82022460ac6d274cb9e2aefc6da9dc9
+    m_Address: Prefab_VFX_CurrentTargetZoneRed
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

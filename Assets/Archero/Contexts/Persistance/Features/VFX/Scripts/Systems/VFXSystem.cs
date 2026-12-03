@@ -302,7 +302,7 @@ namespace Game.GameCore.Features.VFX
 
         private BaseVFXView InstantiateVFX(GameObject prefab, Transform parent, VFXType type)
         {
-            if (_classFactory == null || parent == null)
+            if (_classFactory == null)
             {
                 return null;
             }

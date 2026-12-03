@@ -116,6 +116,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ef5210dc7c68592419f623e891afb881, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1823483603252728080}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ef5210dc7c68592419f623e891afb881, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6592832907614537509}
   m_SourcePrefab: {fileID: 100100000, guid: ef5210dc7c68592419f623e891afb881, type: 3}
 --- !u!4 &1406383640746654926 stripped
 Transform:
@@ -167,6 +170,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.EntityCore.Features.ApplyDamage.ApplyDamageView
   _vfxType: 1
   _effectSpwanPoint: {fileID: 3798241171584679919}
+--- !u!114 &6592832907614537509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787835408192611956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa65816138424398bf1191181913f598, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.EntityCore.Features.Spawn.SpawnProcessView
+  _animator: {fileID: 5000216786409498292}
+  _vfxType: 10
 --- !u!95 &5000216786409498292 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: ef5210dc7c68592419f623e891afb881, type: 3}
@@ -222,7 +239,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: _views.Array.size
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: _exposed.Array.size
@@ -240,6 +257,10 @@ PrefabInstance:
       propertyPath: '_views.Array.data[2]'
       value: 
       objectReference: {fileID: 1823483603252728080}
+    - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
+      propertyPath: '_views.Array.data[3]'
+      value: 
+      objectReference: {fileID: 6592832907614537509}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: '_exposed.Array.data[0]'
       value: 

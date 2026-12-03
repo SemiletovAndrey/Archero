@@ -1,6 +1,7 @@
 ﻿using Contexts.Scripts.Utilities;
 using Gameplay.Features.ApplyDamage;
 using Gameplay.Features.ContactTakeDamage;
+using Gameplay.Features.EntityCore.Features.Spawn;
 using Gameplay.Features.LifeCycle;
 using Gameplay.Features.MovementFeature;
 using Gameplay.Features.Sensers;
@@ -40,6 +41,9 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .AddSystem(new BodyContactsEntitiesFilterSystem(_colliderRegistryService));
 
             entity
+                .Add(new SpawnInitialTime(_ghostEntityConfig.SpawnProcessTime))
+                .Add(new SpawnCurrentTime())
+                .Add(new InSpawnProcess())
                 .Add(new MaxHealth(_ghostEntityConfig.MaxHealth))
                 .Add(new CurrentHealth(_ghostEntityConfig.MaxHealth))
                 .Add(new IsDead(false))
@@ -53,6 +57,7 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new ContactEntitiesBuffer(64))
                 .Add(new BodyContactDamage(_ghostEntityConfig.BodyContactDamage))
                 .Add(new Team(TeamsType.Enemies))
+                .AddSystem(new SpawnProcessTimerSystem())
                 .AddSystem(new ApplyDamageSystem())
                 .AddSystem(new DeathSystem())
                 .AddSystem(new DeathProcessTimerSystem())
@@ -63,12 +68,15 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
             IsDead isDead = entity.Get<IsDead>();
             CurrentHealth currentHealth = entity.Get<CurrentHealth>();
             InDeathProcess inDeathProcess = entity.Get<InDeathProcess>();
+            InSpawnProcess inSpawnProcess = entity.Get<InSpawnProcess>();
 
             CanMove canMove = new CanMove();
-            canMove.Add(new FuncCondition(() => !isDead.Value));
+            canMove.Add(new FuncCondition(() => !isDead.Value))
+                .Add(new  FuncCondition(() => !inSpawnProcess.Value));
 
             CanRotate canRotate = new CanRotate();
-            canRotate.Add(new FuncCondition(() => !isDead.Value));
+            canRotate.Add(new FuncCondition(() => !isDead.Value))
+                .Add(new  FuncCondition(() => !inSpawnProcess.Value));
 
             MustDie mustDie = new MustDie();
             mustDie.Add(new FuncCondition(() => currentHealth.Value <= 0));
@@ -78,7 +86,8 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new FuncCondition(() => inDeathProcess.Value == false));
 
             CanApplyDamage canApplyDamage = new CanApplyDamage();
-            canApplyDamage.Add(new FuncCondition(() => !isDead.Value));
+            canApplyDamage.Add(new FuncCondition(() => !isDead.Value))
+                .Add(new  FuncCondition(() => !inSpawnProcess.Value));
 
             MustDieTriggers mustDieTriggers = new MustDieTriggers();
             mustDieTriggers.On(currentHealth);

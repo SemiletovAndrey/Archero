@@ -29,3 +29,19 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     <WarmUp>k__BackingField: 0
+  - <VFXType>k__BackingField: 10
+    <Reference>k__BackingField:
+      m_AssetGUID: 8f3db2ef4b3fd674eafb97a117b99408
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    <WarmUp>k__BackingField: 0
+  - <VFXType>k__BackingField: 20
+    <Reference>k__BackingField:
+      m_AssetGUID: c82022460ac6d274cb9e2aefc6da9dc9
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    <WarmUp>k__BackingField: 0
