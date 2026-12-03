@@ -1,9 +1,9 @@
-﻿using System;
 using UnityEngine;
 using Zenject;
 
 namespace Game.GameCore.Features.VFX
 {
+    /// <summary>Повесьте на объект сцены: при его уничтожении пул и Addressables VFX выгружаются.</summary>
     public class VFXSystemController : MonoBehaviour
     {
         private IVFXSystem _vfxSystem;
@@ -16,7 +16,7 @@ namespace Game.GameCore.Features.VFX
 
         private void OnDestroy()
         {
-            _vfxSystem.UnloadAllVFXDispose();
+            _vfxSystem?.UnloadAll();
         }
     }
 }

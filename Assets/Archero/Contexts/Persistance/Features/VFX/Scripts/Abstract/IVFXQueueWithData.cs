@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Game.GameCore.Features.VFX;
 
 namespace RivalDom.Scripts.Game.Persistence.Features.VFX.Abstract

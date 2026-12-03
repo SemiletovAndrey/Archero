@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Game.Persistence.Features.VFX.Abstract;
 
 namespace Game.GameCore.Features.VFX

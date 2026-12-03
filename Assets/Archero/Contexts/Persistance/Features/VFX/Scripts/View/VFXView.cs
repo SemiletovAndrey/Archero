@@ -1,85 +1,148 @@
-﻿using System;
-using Cysharp.Threading.Tasks;
 using Game.GameCore.Features.VFX.Abstract;
 using UnityEngine;
 
 namespace Game.GameCore.Features.VFX
 {
+    /// <summary>Стандартный VFX на ParticleSystem (с дочерними системами).</summary>
     public class VFXView : BaseVFXViewWithoutData
     {
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
         [SerializeField] private ParticleSystem _particleSystem;
-        
-        public VFXType VFXType { get; set; }
-        
-        public void PlayVFX()
+
+        private ParticleSystem[] _systems;
+        private ParticleSystem.MinMaxGradient[] _originalColors;
+        private ParticleSystemRenderer[] _renderers;
+        private MaterialPropertyBlock _block;
+        private bool _colorChanged;
+        private bool _blockApplied;
+        private float _cachedDuration = -1f;
+
+        private void EnsureCache()
         {
-            _particleSystem.Play();
+            if (_systems != null)
+                return;
+
+            // _particleSystem включается в GetComponentsInChildren, поэтому отдельно его не обрабатываем
+            _systems = _particleSystem.GetComponentsInChildren<ParticleSystem>(true);
+            _originalColors = new ParticleSystem.MinMaxGradient[_systems.Length];
+            for (int i = 0; i < _systems.Length; i++)
+                _originalColors[i] = _systems[i].main.startColor;
         }
 
-        public void SetColor(Color color)
+        public override void Play()
         {
-            var main = _particleSystem.main;
-            main.startColor = color;
-            
-            var children = _particleSystem.GetComponentsInChildren<ParticleSystem>();
-            foreach (var child in children)
+            _particleSystem.Play(true);
+        }
+
+        public override void Pause()
+        {
+            _particleSystem.Pause(true);
+        }
+
+        public override void SetColor(Color color)
+        {
+            EnsureCache();
+            _colorChanged = true;
+
+            foreach (var system in _systems)
             {
-                var childMain = child.main;
-                childMain.startColor = color;
+                var main = system.main;
+                main.startColor = color;
             }
         }
 
+        /// <summary>Как SetColor, но ещё красит материалы (_Color и _EmissionColor) через MaterialPropertyBlock.</summary>
         public void SetColorWithEmission(Color color)
         {
-            var main = _particleSystem.main;
-            main.startColor = color;
-    
-            var children = _particleSystem.GetComponentsInChildren<ParticleSystem>();
-            foreach (var child in children)
+            SetColor(color);
+
+            _renderers ??= _particleSystem.GetComponentsInChildren<ParticleSystemRenderer>(true);
+            _block ??= new MaterialPropertyBlock();
+
+            foreach (var renderer in _renderers)
             {
-                var childMain = child.main;
-                childMain.startColor = color;
-            }
-            
-            var renderers = _particleSystem.GetComponentsInChildren<Renderer>();
-            foreach (var renderer in renderers)
-            {
-                foreach (var material in renderer.materials)
+                var material = renderer.sharedMaterial;
+                if (material == null)
+                    continue;
+
+                renderer.GetPropertyBlock(_block);
+
+                if (material.HasProperty(ColorId))
+                    _block.SetColor(ColorId, color);
+
+                if (material.HasProperty(EmissionColorId))
                 {
-                    if (material.HasProperty("_Color"))
-                    {
-                        material.SetColor("_Color", color);
-                    }
-
-                    if (material.HasProperty("_EmissionColor"))
-                    {
-                        Color originalEmission = material.GetColor("_EmissionColor");
-                        float intensity = Mathf.Max(originalEmission.r, originalEmission.g, originalEmission.b);
-                        material.SetColor("_EmissionColor", color * intensity);
-                    }
+                    Color emission = material.GetColor(EmissionColorId);
+                    float intensity = Mathf.Max(emission.r, emission.g, emission.b);
+                    _block.SetColor(EmissionColorId, color * intensity);
                 }
+
+                renderer.SetPropertyBlock(_block);
             }
+
+            _blockApplied = true;
         }
 
-        public virtual void Pause()
+        public override void ResetState()
         {
-            
-        }
+            base.ResetState();
+            EnsureCache();
 
-        public virtual void Reset()
-        {
-            
+            _particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            if (_colorChanged)
+            {
+                for (int i = 0; i < _systems.Length; i++)
+                {
+                    var main = _systems[i].main;
+                    main.startColor = _originalColors[i];
+                }
+
+                _colorChanged = false;
+            }
+
+            if (_blockApplied)
+            {
+                foreach (var renderer in _renderers)
+                    renderer.SetPropertyBlock(null);
+
+                _blockApplied = false;
+            }
         }
 
         public override float GetDuration()
         {
-            if (!_particleSystem.main.loop)
+            if (_cachedDuration >= 0f)
+                return _cachedDuration;
+
+            EnsureCache();
+
+            float max = 0f;
+            foreach (var system in _systems)
             {
-                float duration = _particleSystem.main.duration + _particleSystem.main.startLifetime.constantMax;
-                return duration;
+                var main = system.main;
+                if (main.loop)
+                    continue;
+
+                float total = main.duration + MaxValue(main.startDelay) + MaxValue(main.startLifetime);
+                if (total > max)
+                    max = total;
             }
 
-            return 0;
+            _cachedDuration = max;
+            return max;
+        }
+
+        private static float MaxValue(ParticleSystem.MinMaxCurve curve)
+        {
+            switch (curve.mode)
+            {
+                case ParticleSystemCurveMode.Constant: return curve.constant;
+                case ParticleSystemCurveMode.TwoConstants: return curve.constantMax;
+                default: return curve.curveMultiplier;
+            }
         }
     }
 }

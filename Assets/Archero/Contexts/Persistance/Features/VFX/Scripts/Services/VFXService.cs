@@ -1,4 +1,4 @@
-﻿using Template.Features.Config;
+using Template.Features.Config;
 using Template.Features.Config.Local;
 
 namespace Game.GameCore.Features.VFX

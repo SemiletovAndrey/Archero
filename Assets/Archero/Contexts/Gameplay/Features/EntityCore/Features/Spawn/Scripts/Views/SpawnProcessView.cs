@@ -55,7 +55,7 @@ namespace Gameplay.Features.EntityCore.Features.Spawn
             _animator.SetBool(_spawnProcessKey, value);
 
             if (value)
-                _vfxSystem.CreateVFX<VFXView>(_vfxType, null, _entityTransform.position);
+                _vfxSystem.Spawn<VFXView>(_vfxType, null, _entityTransform.position);
         }
     }
 }

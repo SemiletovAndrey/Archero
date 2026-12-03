@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Template.Features.ProjectInit;
 
 namespace Game.GameCore.Features.VFX
@@ -17,10 +17,9 @@ namespace Game.GameCore.Features.VFX
             return UniTask.CompletedTask;
         }
 
-        protected override UniTask InitSystems()
+        protected override async UniTask InitSystems()
         {
-            Container.Resolve<IVFXSystem>().InitAsync();
-            return UniTask.CompletedTask;
+            await Container.Resolve<IVFXSystem>().InitAsync();
         }
     }
 }

@@ -1,10 +1,7 @@
-﻿namespace Game.GameCore.Features.VFX
+namespace Game.GameCore.Features.VFX
 {
     public static class VFXConstants
     {
-        public static class Resources
-        {
-            public const string ConfigContainer = "Configs/VFX/Config_VFX_Container";
-        }
+        public const float DefaultDuration = 3f;
     }
 }

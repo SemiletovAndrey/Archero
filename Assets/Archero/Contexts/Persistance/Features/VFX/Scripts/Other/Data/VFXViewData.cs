@@ -1,5 +1,4 @@
-﻿using System;
-using Game.GameCore.Features.VFX;
+using System;
 using UnityEngine;
 
 namespace Game.GameCore.Features.VFX

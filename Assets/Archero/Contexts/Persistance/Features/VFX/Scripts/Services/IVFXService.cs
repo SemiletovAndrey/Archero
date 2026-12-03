@@ -1,4 +1,4 @@
-﻿namespace Game.GameCore.Features.VFX
+namespace Game.GameCore.Features.VFX
 {
     public interface IVFXService
     {

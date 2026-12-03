@@ -41,7 +41,7 @@ namespace Gameplay.Features.EntityCore.Features.ApplyDamage
 
         private void OnDamaged(float obj)
         {
-            _vfxSystem.CreateVFX<VFXView>(_vfxType, _effectSpwanPoint);
+            _vfxSystem.Spawn<VFXView>(_vfxType, _effectSpwanPoint);
         }
     }
 }

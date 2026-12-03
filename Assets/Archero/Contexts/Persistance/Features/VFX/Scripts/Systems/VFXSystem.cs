@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -11,21 +11,18 @@ namespace Game.GameCore.Features.VFX
 {
     public class VFXSystem : IVFXSystem, IDisposable
     {
-        private Dictionary<VFXType, AddressableLoadResult> _vFXHandles = new();
-        private Dictionary<VFXType, Queue<BaseVFXView>> _vfxPool = new();
-        private Dictionary<VFXType, CancellationTokenSource> _activeVFXTokens;
-        
-        private readonly HashSet<VFXType> _perParentScope = new()
-        {
-            
-        };
-        
-        private readonly Dictionary<int, CancellationTokenSource> _perParentTokens = new();
+        private readonly IVFXService _vFXService;
+        private readonly IClassFactory _classFactory;
 
-        private static int ParentKey(Transform parent) => parent ? parent.GetInstanceID() : 0;
+        private readonly Dictionary<VFXType, AddressableLoadResult> _loaded = new();
+        private readonly Dictionary<VFXType, UniTask<GameObject>> _loading = new();
+        private readonly Dictionary<VFXType, Queue<BaseVFXView>> _pool = new();
 
-        private IVFXService _vFXService;
-        private IClassFactory _classFactory;
+        // Отменяется в UnloadAll: останавливает все ожидающие Play
+        private CancellationTokenSource _lifetimeCts = new();
+        private Transform _poolRoot;
+        private bool _unloaded;
+        private int _generation;
 
         public VFXSystem(IVFXService vfxService, IClassFactory classFactory)
         {
@@ -33,364 +30,345 @@ namespace Game.GameCore.Features.VFX
             _classFactory = classFactory;
         }
 
-        public UniTask InitAsync()
+        #region Lifecycle
+
+        public async UniTask InitAsync()
         {
-            InitContainer();
-            return UniTask.CompletedTask;
+            EnsureAlive();
+
+            VFXConfigContainer config = _vFXService.GetConfig();
+            if (config == null)
+            {
+                Debug.LogWarning("[VFX] Config_VFX_Container не загружен, WarmUp пропущен.");
+                return;
+            }
+
+            var warmUp = new List<UniTask>();
+            foreach (VFXConfig vfxConfig in config.VFXConfigs)
+            {
+                if (vfxConfig.WarmUp)
+                    warmUp.Add(PreloadAsync(vfxConfig.VFXType));
+            }
+
+            if (warmUp.Count > 0)
+                await UniTask.WhenAll(warmUp);
         }
 
         public void Dispose()
         {
-            UnloadAllVFX();
+            UnloadAll();
         }
 
-        public void UnloadAllVFXDispose()
+        public void UnloadAll()
         {
-            UnloadAllVFX();
-        }
+            _unloaded = true;
+            _generation++;
+            _lifetimeCts.Cancel();
 
-        public void InitContainer()
-        {
-            _vFXHandles = new Dictionary<VFXType, AddressableLoadResult>();
-            _vfxPool = new Dictionary<VFXType, Queue<BaseVFXView>>();
-
-            _activeVFXTokens = new Dictionary<VFXType, CancellationTokenSource>();
-            _perParentTokens.Clear();
-        }
-
-        public async UniTask<T> CreateVFX<T>(VFXType vfxType, Transform parent) where T : BaseVFXView
-        {
-            if (_vfxPool.TryGetValue(vfxType, out var pool) && pool.Count > 0)
+            foreach (Queue<BaseVFXView> queue in _pool.Values)
             {
-                var pooledVFX = pool.Dequeue();
-                pooledVFX.gameObject.SetActive(true);
-                pooledVFX.transform.SetParent(parent, false);
-                pooledVFX.Reset();
-                return pooledVFX as T;
+                foreach (BaseVFXView view in queue)
+                {
+                    if (view != null)
+                        UnityEngine.Object.Destroy(view.gameObject);
+                }
             }
 
-            if (_vFXHandles.TryGetValue(vfxType, out var vfxHandle))
-            {
-                return InstantiateVFX(vfxHandle.Prefab, parent, vfxType) as T;
-            }
+            _pool.Clear();
 
-            var vfxView = await LoadVFX(vfxType, parent);
-            return vfxView as T;
+            if (_poolRoot != null)
+                UnityEngine.Object.Destroy(_poolRoot.gameObject);
+            _poolRoot = null;
+
+            foreach (AddressableLoadResult result in _loaded.Values)
+                Addressables.Release(result.Handle);
+
+            _loaded.Clear();
+            _loading.Clear();
         }
 
-        public async UniTask<T> CreateVFX<T>(VFXType vfxType, Transform parent, Vector3 positionVFX)
+        // После UnloadAll система продолжает работать: первый же Spawn/Play запускает её заново.
+        private void EnsureAlive()
+        {
+            if (!_unloaded)
+                return;
+
+            _lifetimeCts = new CancellationTokenSource();
+            _unloaded = false;
+        }
+
+        #endregion
+
+        #region Spawn / Release
+
+        public UniTask<T> Spawn<T>(VFXType type, Transform parent = null, Vector3? position = null)
             where T : BaseVFXView
         {
-            if (_vFXHandles.TryGetValue(vfxType, out var vfxHandle))
-            {
-                return InstantiateVFX(vfxHandle.Prefab, parent, positionVFX, vfxType) as T;
-            }
-
-            var vfxView = await LoadVFX(vfxType, parent, positionVFX);
-            return vfxView as T;
-        }
-        
-        private void BeginToken(VFXType type, Transform parent, CancellationTokenSource cts)
-        {
-            if (_perParentScope.Contains(type))
-            {
-                int key = ParentKey(parent);
-                if (_perParentTokens.TryGetValue(key, out var old)) old.Cancel();
-                _perParentTokens[key] = cts;
-            }
-            else
-            {
-                if (_activeVFXTokens.TryGetValue(type, out var old)) old.Cancel();
-                _activeVFXTokens[type] = cts;
-            }
+            EnsureAlive();
+            return SpawnInternal<T>(type, parent, position, true);
         }
 
-        private void EndToken(VFXType type, Transform parent, CancellationTokenSource cts)
+        public void Release(BaseVFXView view)
         {
-            if (_perParentScope.Contains(type))
+            if (view == null)
+                return;
+
+            if (_unloaded)
             {
-                int key = ParentKey(parent);
-                if (_perParentTokens.TryGetValue(key, out var cur) && ReferenceEquals(cur, cts))
-                    _perParentTokens.Remove(key);
+                UnityEngine.Object.Destroy(view.gameObject);
+                return;
+            }
+
+            // Защита от двойного Release: уже лежащий в пуле объект выключен
+            if (!view.gameObject.activeSelf)
+                return;
+
+            view.ResetState();
+            view.gameObject.SetActive(false);
+            // Уводим из-под родителя: если родитель уничтожится, VFX в пуле не пропадёт
+            view.transform.SetParent(GetPoolRoot(), false);
+            GetQueue(view.VFXType).Enqueue(view);
+        }
+
+        private async UniTask<T> SpawnInternal<T>(VFXType type, Transform parent, Vector3? position, bool usePool)
+            where T : BaseVFXView
+        {
+            BaseVFXView view = usePool ? TakeFromPool(type) : null;
+            bool fromPool = view != null;
+
+            if (!fromPool)
+            {
+                int generation = _generation;
+                GameObject prefab = await GetPrefabAsync(type);
+
+                if (prefab == null || generation != _generation)
+                    return null;
+
+                view = CreateNew(prefab, parent, type);
+                if (view == null)
+                    return null;
+            }
+
+            var typed = view as T;
+            if (typed == null)
+            {
+                Debug.LogError($"[VFX] На префабе {type} компонент {view.GetType().Name}, а запрошен {typeof(T).Name}. " +
+                               "Укажите правильный тип в Spawn<T>/PlayWithData.");
+
+                if (fromPool)
+                    GetQueue(type).Enqueue(view);
                 else
-                    cts.Dispose();
+                    UnityEngine.Object.Destroy(view.gameObject);
+
+                return null;
+            }
+
+            Transform viewTransform = view.transform;
+
+            if (fromPool)
+                viewTransform.SetParent(parent, false);
+
+            if (position.HasValue)
+                viewTransform.position = position.Value;
+
+            view.gameObject.SetActive(true);
+            return typed;
+        }
+
+        private BaseVFXView CreateNew(GameObject prefab, Transform parent, VFXType type)
+        {
+            // Фабрика не обязана уметь работать с parent == null, поэтому создаём под корнем пула и отвязываем.
+            Transform spawnParent = parent != null ? parent : GetPoolRoot();
+
+            BaseVFXView view = _classFactory.CreateMonoBehaviour<BaseVFXView>(prefab, spawnParent);
+            if (view == null)
+            {
+                Debug.LogError($"[VFX] На префабе {prefab.name} ({type}) нет компонента, наследующего BaseVFXView.");
+                return null;
+            }
+
+            if (parent == null)
+                view.transform.SetParent(null, false);
+
+            view.VFXType = type;
+            return view;
+        }
+
+        private BaseVFXView TakeFromPool(VFXType type)
+        {
+            if (!_pool.TryGetValue(type, out Queue<BaseVFXView> queue))
+                return null;
+
+            while (queue.Count > 0)
+            {
+                BaseVFXView view = queue.Dequeue();
+                if (view != null) // уничтоженные (смена сцены и т.п.) пропускаем
+                    return view;
+            }
+
+            return null;
+        }
+
+        private Queue<BaseVFXView> GetQueue(VFXType type)
+        {
+            if (!_pool.TryGetValue(type, out Queue<BaseVFXView> queue))
+            {
+                queue = new Queue<BaseVFXView>();
+                _pool[type] = queue;
+            }
+
+            return queue;
+        }
+
+        private Transform GetPoolRoot()
+        {
+            if (_poolRoot == null)
+                _poolRoot = new GameObject("[VFX Pool]").transform;
+
+            return _poolRoot;
+        }
+
+        #endregion
+
+        #region Play
+
+        public async UniTask Play(VFXType type, Transform parent = null, VFXPlayOptions options = default,
+            CancellationToken ct = default)
+        {
+            EnsureAlive();
+            CancellationToken life = _lifetimeCts.Token;
+
+            BaseVFXView view = await SpawnInternal<BaseVFXView>(type, parent, options.Position, !options.NoPool);
+            if (view == null)
+                return;
+
+            if (options.Color.HasValue)
+                view.SetColor(options.Color.Value);
+
+            if (options.Scale.HasValue)
+                view.SetScale(options.Scale.Value);
+
+            view.Play();
+
+            await WaitAndRelease(view, options.Duration, ct, life, options.NoPool);
+        }
+
+        public async UniTask PlayWithData<TData>(VFXType type, Transform parent, TData data, float duration = 0f,
+            CancellationToken ct = default) where TData : BaseVFXData
+        {
+            EnsureAlive();
+            CancellationToken life = _lifetimeCts.Token;
+
+            var view = await SpawnInternal<BaseVFXViewWithData<TData>>(type, parent, null, true);
+            if (view == null)
+                return;
+
+            view.PlayWithData(data);
+
+            await WaitAndRelease(view, duration, ct, life, false);
+        }
+
+        private async UniTask WaitAndRelease(BaseVFXView view, float duration, CancellationToken ct,
+            CancellationToken life, bool destroyInsteadOfPool)
+        {
+            if (duration <= 0f)
+                duration = view.GetDuration();
+
+            if (duration <= 0f)
+                duration = VFXConstants.DefaultDuration;
+
+            TimeSpan delay = TimeSpan.FromSeconds(duration);
+
+            // SuppressCancellationThrow: отмена не бросает исключение, а просто завершает ожидание
+            if (ct.CanBeCanceled)
+            {
+                using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(ct, life);
+                await UniTask.Delay(delay, cancellationToken: linked.Token).SuppressCancellationThrow();
             }
             else
             {
-                if (_activeVFXTokens.TryGetValue(type, out var cur) && ReferenceEquals(cur, cts))
-                    _activeVFXTokens.Remove(type);
-                else
-                    cts.Dispose();
+                await UniTask.Delay(delay, cancellationToken: life).SuppressCancellationThrow();
             }
-        }
 
-        public async UniTask PlayVFXWithoutPool(VFXType type, Transform parent, CancellationToken cancellationToken,float duration = 0f)
-        {
-            BaseVFXView vfxView = await LoadAndInstantiateVFX(type, parent);
-            if (vfxView == null)
-            {
+            // Родитель мог уничтожиться вместе с VFX
+            if (view == null)
                 return;
-            }
-    
-            vfxView.PlayVFX();
 
-            if (duration <= 0)
-                duration = vfxView.GetDuration();
-            
-            await UniTask.Delay(TimeSpan.FromSeconds(duration));
-        }
-        
-        public async UniTask PlayVFXWithAutoRecycle(VFXType type, Transform parent, float duration)
-        {
-            var cts = new CancellationTokenSource();
-            BeginToken(type, parent, cts);
-
-            var vfxView = await CreateVFX<VFXView>(type, parent);
-            if (vfxView == null)
-            {
-                return;
-            }
-            vfxView.PlayVFX();
-
-            try
-            {
-                if (duration <= 0)
-                {
-                    duration = vfxView.GetDuration();
-                }
-
-                await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: cts.Token);
-                PauseAndDestroyVFX(vfxView);
-            }
-            catch (OperationCanceledException)
-            {
-                PauseAndDestroyVFX(vfxView);
-            }
-            finally
-            {
-                EndToken(type, parent, cts);
-            }
-        }
-
-        public async UniTask PlayVFXWithAutoRecycle(VFXType type, Transform parent, Color color, float duration = 0)
-        {
-            var cts = new CancellationTokenSource();
-            BeginToken(type, parent, cts);
-
-            var vfxView = await CreateVFX<VFXView>(type, parent);
-            vfxView.SetColor(color);
-            vfxView.PlayVFX();
-
-            try
-            {
-                if (duration <= 0)
-                {
-                    duration = vfxView.GetDuration();
-                }
-
-                await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: cts.Token);
-                PauseAndDestroyVFX(vfxView);
-            }
-            catch (OperationCanceledException)
-            {
-                PauseAndDestroyVFX(vfxView);
-            }
-            finally
-            {
-                EndToken(type, parent, cts);
-            }
-        }
-
-        public async UniTask PlayVFXWithAutoRecycle(VFXType type, Transform parent, Vector3 position, float duration)
-        {
-            var cts = new CancellationTokenSource();
-            BeginToken(type, parent, cts);
-
-            BaseVFXView vfxView = await CreateVFX<BaseVFXView>(type, parent, position);
-            vfxView.PlayVFX();
-
-            try
-            {
-                await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: cts.Token);
-                PauseAndDestroyVFX(vfxView);
-            }
-            catch (OperationCanceledException)
-            {
-                PauseAndDestroyVFX(vfxView);
-            }
-            finally
-            {
-                EndToken(type, parent, cts);
-            }
-        }
-
-        public async UniTask PlayVFXWithAutoRecycle(VFXType type, Transform parent, float duration, float scale)
-        {
-            var cts = new CancellationTokenSource();
-            BeginToken(type, parent, cts);
-
-            var vfxView = await CreateVFX<VFXView>(type, parent);
-            vfxView.SetScale(scale);
-            vfxView.PlayVFX();
-
-            try
-            {
-                if (duration <= 0)
-                {
-                    duration = vfxView.GetDuration();
-                }
-
-                await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: cts.Token);
-                PauseAndDestroyVFX(vfxView);
-            }
-            catch (OperationCanceledException)
-            {
-                PauseAndDestroyVFX(vfxView);
-            }
-            finally
-            {
-                EndToken(type, parent, cts);
-            }
-        }
-
-        public async UniTask<BaseVFXView> PlayVFXWithData<TBaseVFX, TData>(VFXType type, Transform parent,
-            float duration, TData data)
-            where TBaseVFX : BaseVFXView
-            where TData : BaseVFXData
-        {
-            var cts = new CancellationTokenSource();
-            BeginToken(type, parent, cts);
-
-            BaseVFXViewWithData<TData> vfxView = await CreateVFX<BaseVFXViewWithData<TData>>(type, parent);
-            vfxView.PlayVFXWithData(data);
-
-            try
-            {
-                await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: cts.Token);
-                PauseAndDestroyVFX(vfxView);
-            }
-            catch (OperationCanceledException)
-            {
-                PauseAndDestroyVFX(vfxView);
-            }
-            finally
-            {
-                EndToken(type, parent, cts);
-            }
-
-            return vfxView;
-        }
-        
-        public void PauseAndDestroyVFX(BaseVFXView vfxView)
-        {
-            if (vfxView == null)
-            {
-                return;
-            }
-
-            vfxView.Pause();
-            vfxView.Reset();
-            vfxView.gameObject.SetActive(false);
-
-            VFXType type = vfxView.VFXType;
-
-            if (!_vfxPool.ContainsKey(type))
-                _vfxPool[type] = new Queue<BaseVFXView>();
-
-            _vfxPool[type].Enqueue(vfxView);
-        }
-
-        private BaseVFXView InstantiateVFX(GameObject prefab, Transform parent, VFXType type)
-        {
-            if (_classFactory == null)
-            {
-                return null;
-            }
-
-            BaseVFXView VFXObject = _classFactory.CreateMonoBehaviour<BaseVFXView>(prefab, parent);
-            if (VFXObject == null)
-            {
-                return null;
-            }
-            VFXObject.VFXType = type;
-            return VFXObject;
-        }
-
-        private BaseVFXView InstantiateVFX(GameObject prefab, Transform parent, Vector3 positionVFX, VFXType vfxType)
-        {
-            GameObject spawnObject = GameObject.Instantiate(prefab, positionVFX, Quaternion.identity);
-            BaseVFXView VFXObject = spawnObject.GetComponent<BaseVFXView>();
-            VFXObject.transform.SetParent(parent, false);
-            VFXObject.VFXType = vfxType;
-
-            return VFXObject;
-        }
-        
-        private async UniTask<BaseVFXView> LoadVFX(VFXType type, Transform parent)
-        {
-            GameObject prefab = await LoadAddressable(type);
-            return InstantiateVFX(prefab, parent, type);
-        }
-
-        private async UniTask<BaseVFXView> LoadVFX(VFXType type, Transform parent, Vector3 positionVFX)
-        {
-            GameObject prefab = await LoadAddressable(type);
-            return InstantiateVFX(prefab, parent, positionVFX, type);
-        }
-
-        private async UniTask<GameObject> LoadAddressable(VFXType type)
-        {
-            AddressableLoadResult result = await AddressableObjectLoader.LoadAsset(_vFXService.GetConfig()[type]);
-            _vFXHandles[type] = result;
-            return result.Prefab;
-        }
-
-        private void UnloadAllVFX()
-        {
-            foreach (var pool in _vfxPool.Values)
-            {
-                while (pool.Count > 0)
-                {
-                    var _ = pool.Dequeue();
-                }
-            }
-
-            _vfxPool.Clear();
-            
-            foreach (var handle in _vFXHandles)
-            {
-                Addressables.Release(handle.Value.Handle);
-            }
-
-            _vFXHandles.Clear();
-            
-            foreach (var kv in _activeVFXTokens) kv.Value.Cancel();
-            _activeVFXTokens.Clear();
-
-            foreach (var kv in _perParentTokens) kv.Value.Cancel();
-            _perParentTokens.Clear();
-        }
-        
-        private async UniTask<BaseVFXView> LoadAndInstantiateVFX(VFXType type, Transform parent)
-        {
-            GameObject prefab;
-
-            if (_vFXHandles.TryGetValue(type, out var handle))
-                prefab = handle.Prefab;
+            if (destroyInsteadOfPool || life.IsCancellationRequested)
+                UnityEngine.Object.Destroy(view.gameObject);
             else
+                Release(view);
+        }
+
+        #endregion
+
+        #region Addressables
+
+        public async UniTask PreloadAsync(VFXType type)
+        {
+            EnsureAlive();
+            await GetPrefabAsync(type);
+        }
+
+        private async UniTask<GameObject> GetPrefabAsync(VFXType type)
+        {
+            if (_loaded.TryGetValue(type, out AddressableLoadResult loaded))
+                return loaded.Prefab;
+
+            if (!_loading.TryGetValue(type, out UniTask<GameObject> task))
             {
-                prefab = await LoadAddressable(type);
+                task = LoadPrefabAsync(type).Preserve(); // Preserve: одну задачу можно await несколько раз
+                _loading[type] = task;
             }
 
-            var go = GameObject.Instantiate(prefab, parent);
-            var vfx = go.GetComponent<BaseVFXView>();
+            GameObject prefab = await task;
 
-            if (vfx == null)
+            if (prefab == null)
+                _loading.Remove(type); // неудачу не кэшируем, следующий вызов попробует снова
+
+            return prefab;
+        }
+
+        private async UniTask<GameObject> LoadPrefabAsync(VFXType type)
+        {
+            VFXConfigContainer config = _vFXService.GetConfig();
+            string address = config != null ? config[type] : null;
+
+            if (string.IsNullOrEmpty(address))
             {
+                Debug.LogError($"[VFX] Для {type} нет записи с префабом в Config_VFX_Container.");
                 return null;
             }
-            vfx.VFXType = type;
-            return vfx;
+
+            int generation = _generation;
+
+            try
+            {
+                AddressableLoadResult result = await AddressableObjectLoader.LoadAsset(address);
+
+                if (generation != _generation)
+                {
+                    // Систему выгрузили, пока шла загрузка
+                    Addressables.Release(result.Handle);
+                    return null;
+                }
+
+                if (result.Prefab == null)
+                {
+                    Debug.LogError($"[VFX] Addressable '{address}' ({type}) загрузился без префаба.");
+                    return null;
+                }
+
+                _loaded[type] = result;
+                return result.Prefab;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"[VFX] Не удалось загрузить '{address}' ({type}): {exception}");
+                return null;
+            }
         }
+
+        #endregion
     }
 }

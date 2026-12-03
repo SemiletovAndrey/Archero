@@ -33,7 +33,7 @@ namespace Gameplay.Features.EntityCore.Features.Attack
             _isCleanedUp = false;
             _currentTarget = entity.Get<CurrentTarget>();
 
-            VFXView createdView = await _vfxSystem.CreateVFX<VFXView>(_vfxType, null);
+            VFXView createdView = await _vfxSystem.Spawn<VFXView>(_vfxType, null);
 
             if (_isCleanedUp || this == null)
             {
