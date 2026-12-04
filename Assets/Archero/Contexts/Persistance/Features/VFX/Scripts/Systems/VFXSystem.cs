@@ -15,10 +15,10 @@ namespace Game.GameCore.Features.VFX
         private readonly IClassFactory _classFactory;
 
         private readonly Dictionary<VFXType, AddressableLoadResult> _loaded = new();
-        private readonly Dictionary<VFXType, UniTask<GameObject>> _loading = new();
+
+        private readonly Dictionary<VFXType, UniTaskCompletionSource<GameObject>> _loading = new();
         private readonly Dictionary<VFXType, Queue<BaseVFXView>> _pool = new();
 
-        // Отменяется в UnloadAll: останавливает все ожидающие Play
         private CancellationTokenSource _lifetimeCts = new();
         private Transform _poolRoot;
         private bool _unloaded;
@@ -152,8 +152,9 @@ namespace Game.GameCore.Features.VFX
             var typed = view as T;
             if (typed == null)
             {
-                Debug.LogError($"[VFX] На префабе {type} компонент {view.GetType().Name}, а запрошен {typeof(T).Name}. " +
-                               "Укажите правильный тип в Spawn<T>/PlayWithData.");
+                Debug.LogError(
+                    $"[VFX] На префабе {type} компонент {view.GetType().Name}, а запрошен {typeof(T).Name}. " +
+                    "Укажите правильный тип в Spawn<T>/PlayWithData.");
 
                 if (fromPool)
                     GetQueue(type).Enqueue(view);
@@ -315,18 +316,38 @@ namespace Game.GameCore.Features.VFX
             if (_loaded.TryGetValue(type, out AddressableLoadResult loaded))
                 return loaded.Prefab;
 
-            if (!_loading.TryGetValue(type, out UniTask<GameObject> task))
+            if (!_loading.TryGetValue(type, out UniTaskCompletionSource<GameObject> source))
             {
-                task = LoadPrefabAsync(type).Preserve(); // Preserve: одну задачу можно await несколько раз
-                _loading[type] = task;
+                // UniTaskCompletionSource можно ждать из нескольких мест одновременно
+                // (UniTask.Preserve() для ещё не завершённой задачи этого не позволяет).
+                source = new UniTaskCompletionSource<GameObject>();
+                _loading[type] = source;
+                LoadIntoSource(type, source).Forget();
             }
 
-            GameObject prefab = await task;
+            GameObject prefab = await source.Task;
 
-            if (prefab == null)
-                _loading.Remove(type); // неудачу не кэшируем, следующий вызов попробует снова
+            // Неудачу не кэшируем: следующий вызов попробует снова
+            if (prefab == null && _loading.TryGetValue(type, out var current) && ReferenceEquals(current, source))
+                _loading.Remove(type);
 
             return prefab;
+        }
+
+        private async UniTaskVoid LoadIntoSource(VFXType type, UniTaskCompletionSource<GameObject> source)
+        {
+            GameObject prefab = null;
+
+            try
+            {
+                prefab = await LoadPrefabAsync(type);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+
+            source.TrySetResult(prefab);
         }
 
         private async UniTask<GameObject> LoadPrefabAsync(VFXType type)
