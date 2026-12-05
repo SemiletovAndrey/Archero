@@ -33,7 +33,6 @@ namespace Menu.Features.MainMenu
         {
             _presenter = _presenterFactory.Create<WalletPresenter, IWalletView>(_view.WalletView);
             
-            _view.PlayClicked += OnPlayClicked;
             _view.OpenPopupClicked += OnOpenPopupClicked;
         }
 
@@ -44,11 +43,6 @@ namespace Menu.Features.MainMenu
             return UniTask.CompletedTask;
         }
 
-        private void OnPlayClicked()
-        {
-            _payload?.OnPlay?.Invoke();
-        }
-
         private void OnOpenPopupClicked()
         {
             _screenNavigator.NavigateTo<ChoiceLevelItem, ChoiceLevelPayload>(new ChoiceLevelPayload());
@@ -56,7 +50,6 @@ namespace Menu.Features.MainMenu
 
         public void Dispose()
         {
-            _view.PlayClicked -= OnPlayClicked;
             _view.OpenPopupClicked -= OnOpenPopupClicked;
             
             _presenter?.Dispose();

@@ -7,7 +7,6 @@ namespace Menu.Features.MainMenu.Scripts
     {
         public WalletView WalletView { get; }
         
-        public event Action PlayClicked;
         public event Action OpenPopupClicked;
     }
 }
