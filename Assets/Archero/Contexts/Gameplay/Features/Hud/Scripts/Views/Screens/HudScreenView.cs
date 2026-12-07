@@ -9,6 +9,8 @@ namespace Gameplay.Features.Hud
 {
     public class HudScreenView : AnimatedActivatableScreen<HudScreenPayload>, IHudView
     {
+        [field: SerializeField] public IconTextView StageIconTextView { get; private set; }
+
         public override UniTask Activate(HudScreenPayload data)
         {
             return UniTask.CompletedTask;
