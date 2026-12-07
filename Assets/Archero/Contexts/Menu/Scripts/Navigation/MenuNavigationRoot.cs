@@ -9,8 +9,7 @@ namespace Menu.Scripts.Navigation
         protected override NavigationItemList AddInnerItems()
         {
             return new NavigationItemList()
-                .Add<MainMenuItem>()
-                .Add<HudItem>();
+                .Add<MainMenuItem>();
         }
 
     }

@@ -1,6 +1,7 @@
 ﻿using Auth.Scripts.Navigation;
 using Template.Features.ClassFactory;
 using Template.Features.GameFlow.Scripts;
+using Template.Features.Popups;
 using Template.Features.ProjectInit;
 
 namespace Auth.Scripts.Init
@@ -21,6 +22,7 @@ namespace Auth.Scripts.Init
         protected override void AddFeatures()
         {
             AddFeature<AuthNavigationFeature>();
+            AddFeature<PopupsFeature>();
         }
     }
 }

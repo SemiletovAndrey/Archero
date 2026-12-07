@@ -7,6 +7,7 @@ using Template.Features.GameFlow.Scripts;
 using Template.Features.GameStateMachine;
 using Template.Features.NewInputFeature;
 using Template.Features.NewInputFeature.Scripts.Example;
+using Template.Features.Popups;
 using Template.Features.SceneLoader;
 using Template.Features.UILoader;
 
@@ -63,7 +64,7 @@ namespace Template.Gameplay
 
             LoadedScene scene = _scene;
             _scene = null;
-
+            
             try
             {
                 await _featureInitializer.DeinitAll(scene.Features);

@@ -8,6 +8,7 @@ using Template.Features.GameStateMachine;
 using Template.Features.NewInputFeature;
 using Template.Features.NewInputFeature.Scripts.Example;
 using Template.Features.ScreenNavigator;
+using Template.Features.UILoader;
 using UnityEngine;
 
 namespace Gameplay.Scripts
@@ -20,8 +21,9 @@ namespace Gameplay.Scripts
         private readonly IMainHeroFactory _mainHeroFactory;
         private readonly IMainHeroHolderService _mainHeroHolderService;
         private readonly IInputProviderManager _inputProviderManager;
+        private readonly ILoadingSystem _loadingSystem;
 
-        public GameplaySceneEntryPoint(IScreenNavigator screenNavigator, GameplayLoopService gameplayLoopService, IGameplayStatesContext gameplayStatesContext, IMainHeroFactory mainHeroFactory, IMainHeroHolderService mainHeroHolderService, IInputProviderManager inputProviderManager)
+        public GameplaySceneEntryPoint(IScreenNavigator screenNavigator, GameplayLoopService gameplayLoopService, IGameplayStatesContext gameplayStatesContext, IMainHeroFactory mainHeroFactory, IMainHeroHolderService mainHeroHolderService, IInputProviderManager inputProviderManager, ILoadingSystem loadingSystem)
         {
             _screenNavigator = screenNavigator;
             _gameplayLoopService = gameplayLoopService;
@@ -29,19 +31,19 @@ namespace Gameplay.Scripts
             _mainHeroFactory = mainHeroFactory;
             _mainHeroHolderService = mainHeroHolderService;
             _inputProviderManager = inputProviderManager;
+            _loadingSystem = loadingSystem;
         }
 
-        public UniTask Enter(CancellationToken lifetime)
+        public async UniTask Enter(CancellationToken lifetime)
         {
             HandleInputProvider();
             _mainHeroFactory.Create(Vector3.zero);
-            _mainHeroHolderService.Init();
             
-            _screenNavigator.NavigateTo<HudItem, HudScreenPayload>(new());
             _gameplayStatesContext.Run();
             _gameplayLoopService.Run();
-            
-            return UniTask.CompletedTask;
+            await _screenNavigator.NavigateTo<HudItem, HudScreenPayload>(new());
+
+            _loadingSystem.Hide().Forget();
         }
         
         private void HandleInputProvider()

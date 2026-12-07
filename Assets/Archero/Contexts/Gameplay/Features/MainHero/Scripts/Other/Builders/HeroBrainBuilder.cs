@@ -42,10 +42,6 @@ namespace Gameplay.Features.MainHero
             AiStateMachine root = new AiStateMachine();
             root.AddState(parallelState);
 
-            entity
-                .Add(new IsMainHero())
-                .Add(new Team(TeamsType.MainHero));
-
             return root;
         }
 

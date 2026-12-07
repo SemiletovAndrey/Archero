@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Template.Features.Popups
 {
-    [CreateAssetMenu(fileName = "Config_Popup_Settings", menuName = "SO/Template/Popup/Container")]
+    [CreateAssetMenu(fileName = "Config_Popups", menuName = "SO/Template/Popup/Container")]
     public class PopupConfig : BaseLocalFeatureConfig
     {
-        [SerializeField] private List<AddressablePopupEntry> _entries = new();
-        
-        public List<AddressablePopupEntry> Entries => _entries;
+        [SerializeField] private List<AddressablePopupEntry> _addressableEntries = new();
+
+        public IEnumerable<PopupEntryBase> Entries => _addressableEntries;
     }
 }

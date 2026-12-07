@@ -3,9 +3,7 @@ using Cysharp.Threading.Tasks;
 using Persistance.Features.Wallet;
 using Template.Features.ScreenNavigator;
 using Template.Features.UIExtensions;
-using Template.Features.UILoader;
 using UnityEngine;
-using Zenject;
 
 namespace Menu.Features.MainMenu.Scripts
 {
@@ -15,18 +13,9 @@ namespace Menu.Features.MainMenu.Scripts
         
         [SerializeField] private WalletView _walletView;
         
-        private ILoadingSystem _loadingSystem;
-
-        [Inject]
-        private void Construct(ILoadingSystem loadingSystem)
-        {
-            _loadingSystem = loadingSystem;
-        }
-        
-        public event Action PlayClicked;
         public event Action OpenPopupClicked;
         
-        public WalletView WalletView => _walletView;
+        public IWalletView WalletView => _walletView;
         
         public override UniTask Activate(MainMenuScreenPayload data)
         {
@@ -36,7 +25,6 @@ namespace Menu.Features.MainMenu.Scripts
 
         public override UniTask Open(NavigationItemOpenPayload payload)
         {
-            _loadingSystem.Hide().Forget();
             return base.Open(payload);
         }
 

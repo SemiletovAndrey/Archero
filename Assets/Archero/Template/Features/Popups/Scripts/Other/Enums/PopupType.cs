@@ -3,6 +3,7 @@
     public enum PopupType
     {
         None = 0,
-        MainMenu = 1,
+        Win = 1,
+        Defeat = 2,
     }
 }

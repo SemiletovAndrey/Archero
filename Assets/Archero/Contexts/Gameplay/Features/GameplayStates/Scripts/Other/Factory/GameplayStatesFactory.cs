@@ -7,6 +7,7 @@ using Persistance.Features.User.Features.JsonUser;
 using Template.Features.DataStorage;
 using Template.Features.GameStateMachine;
 using Template.Features.NewInputFeature;
+using Template.Features.Popups;
 using Template.Scripts.Utils;
 
 namespace Gameplay.Features.GameplayStates
@@ -21,11 +22,12 @@ namespace Gameplay.Features.GameplayStates
         private readonly IGameStateMachine _gameStateMachine;
         private readonly IInputProviderManager _inputProviderManager;
         private readonly IMainHeroHolderService _mainHeroHolderService;
+        private readonly IPopupSystem _popupSystem;
 
         public GameplayStatesFactory(IPreparationTriggerService preparationTriggerService,
             IStageProviderService stageProviderService, ILevelProgressionService levelProgressionService, 
             IDataProvider<PlayerData> dataProvider,
-            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager, IMainHeroHolderService mainHeroHolderService, ILevelSelectionService levelSelectionService)
+            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager, IMainHeroHolderService mainHeroHolderService, ILevelSelectionService levelSelectionService, IPopupSystem popupSystem)
         {
             _preparationTriggerService = preparationTriggerService;
             _stageProviderService = stageProviderService;
@@ -34,6 +36,7 @@ namespace Gameplay.Features.GameplayStates
             _inputProviderManager = inputProviderManager;
             _mainHeroHolderService = mainHeroHolderService;
             _levelSelectionService = levelSelectionService;
+            _popupSystem = popupSystem;
             _levelProgressionService = levelProgressionService;
         }
 
@@ -49,13 +52,12 @@ namespace Gameplay.Features.GameplayStates
 
         public WinState CreateWinState()
         {
-            return new WinState(_inputProviderManager, _levelProgressionService, _levelSelectionService, _dataProvider,
-                _gameStateMachine);
+            return new WinState(_inputProviderManager, _levelProgressionService, _levelSelectionService, _dataProvider, _popupSystem);
         }
 
         public DefeatState CreateDefeatState()
         {
-            return new DefeatState(_inputProviderManager, _gameStateMachine);
+            return new DefeatState(_inputProviderManager, _gameStateMachine, _popupSystem);
         }
 
         public GameplayStateMachine CreateGameplayStateMachine()

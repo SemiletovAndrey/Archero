@@ -15,11 +15,15 @@ MonoBehaviour:
   m_GroupName: UIPopups
   m_GUID: 46f01fdf34dcec24991675e6b1117a0f
   m_SerializeEntries:
-  - m_GUID: ddef54aecd562c44881443edb2a33be4
-    m_Address: Prefab_Popup_MainMenu
+  - m_GUID: 7dae9cc78c8049147b735a4dc067cc38
+    m_Address: Prefab_Popup_Win
     m_ReadOnly: 0
-    m_SerializedLabels:
-    - default
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce5d2550bf242854ab4aead55b1aa6b2
+    m_Address: Prefab_Popup_Defeat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: b4788a72848b4db49a5f6876ae18edc4, type: 2}

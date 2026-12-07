@@ -2,6 +2,7 @@
 using Menu.Scripts.Navigation;
 using Template.Features.ClassFactory;
 using Template.Features.GameFlow.Scripts;
+using Template.Features.Popups;
 using Template.Features.ProjectInit;
 
 namespace Menu.Scripts.Init
@@ -24,6 +25,7 @@ namespace Menu.Scripts.Init
         {
             AddFeature<MenuNavigationFeature>();
             AddFeature<MainMenuFeature>();
+            AddFeature<PopupsFeature>();
         }
     }
 }

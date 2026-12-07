@@ -2,7 +2,9 @@
 using Gameplay.Features.ApplyDamage;
 using Gameplay.Features.EntityCore.Features.Attack;
 using Gameplay.Features.LifeCycle;
+using Gameplay.Features.MainHero;
 using Gameplay.Features.MovementFeature;
+using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Features.Config.Local;
 using Template.Scripts.Utils;
@@ -45,6 +47,8 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new DeathProcessInitialTime(_heroEntityConfig.DeathProcessInitialTime))
                 .Add(new DeathProcessCurrentTime())
                 .Add(new TakeDamageRequest())
+                .Add(new IsMainHero())
+                .Add(new Team(TeamsType.MainHero))
                 .Add(new TakeDamageEvent())
                 .AddSystem(new ApplyDamageSystem())
                 .AddSystem(new DeathSystem())

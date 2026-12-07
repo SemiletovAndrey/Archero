@@ -7,6 +7,7 @@ using Persistance.Features.EntityCore;
 using Persistance.Features.GameLoopFeature;
 using Template.Features.ClassFactory;
 using Template.Features.GameFlow.Scripts;
+using Template.Features.Popups;
 using Template.Features.ProjectInit;
 using UnityEngine;
 
@@ -35,6 +36,7 @@ namespace Gameplay.Scripts
             AddFeature<MainHeroFeature>();
             AddFeature<GameplayStatesFeature>();
             AddFeature<StageFeature>();
+            AddFeature<PopupsFeature>();
         }
     }
 }

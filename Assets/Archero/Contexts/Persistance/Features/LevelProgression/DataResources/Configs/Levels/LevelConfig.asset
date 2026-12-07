@@ -14,5 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Persistance.Features.LevelProgression.LevelConfig
   _stageConfigs:
   - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}
-  - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}
-  - {fileID: 11400000, guid: dc4b9948217fcd6438db7dd182f6f1db, type: 2}

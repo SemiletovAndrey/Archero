@@ -50,6 +50,8 @@ namespace Template.Features.Popups
         protected override void OnDispose()
         {
             _prefabs.ReleaseAll();
+            
+            Debug.Log("DISPOSE FACTORY");
         }
 
         private static AddressablePopupEntry AsAddressable(PopupEntryBase entry)

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa5a168855ef467e9cb58f15995efcca, type: 3}
+  m_Name: Config_Gameplay_Popups
+  m_EditorClassIdentifier: Assembly-CSharp::Template.Features.Popups.PopupConfig
+  _addressableEntries:
+  - Type: 1
+    Pooled: 0
+    Prefab:
+      m_AssetGUID: 7dae9cc78c8049147b735a4dc067cc38
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    KeepLoaded: 0
+  - Type: 2
+    Pooled: 0
+    Prefab:
+      m_AssetGUID: ce5d2550bf242854ab4aead55b1aa6b2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    KeepLoaded: 0

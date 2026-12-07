@@ -26,7 +26,6 @@ namespace Template.Scripts.Init
             AddFeature<LocalizationFeature>();
             
             AddFeature<ContainerFeature>();
-            AddFeature<PopupsFeature>();
             
             AddFeature<LayerUiFeature>();
             

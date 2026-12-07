@@ -23,14 +23,8 @@ namespace Menu.Scripts
         public async UniTask ShowMainMenu(CancellationToken ct)
         {
             await _screenNavigator
-                .NavigateTo<MainMenuItem, MainMenuScreenPayload>(new MainMenuScreenPayload(OnPlay))
+                .NavigateTo<MainMenuItem, MainMenuScreenPayload>(new MainMenuScreenPayload())
                 .AttachExternalCancellation(ct);
-        }
-
-        public async UniTask ShowHud(CancellationToken ct)
-        {
-            await _screenNavigator
-                .NavigateTo<HudItem, HudScreenPayload>(new());
         }
 
         private void OnPlay()

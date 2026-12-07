@@ -5,7 +5,7 @@ namespace Menu.Features.MainMenu.Scripts
 {
     public interface IMainMenuView
     {
-        public WalletView WalletView { get; }
+        public IWalletView WalletView { get; }
         
         public event Action OpenPopupClicked;
     }

@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Template.Features.Config.Local;
+using Template.Features.Presenters;
 using UnityEngine;
 
 namespace Template.Features.Popups
 {
-    public class PopupSystem : IPopupSystem
+    public class PopupSystem : IPopupSystem, IDisposable
     {
         private enum PopupState
         {
@@ -22,6 +23,8 @@ namespace Template.Features.Popups
             public BasePopup Popup;
 
             public Exception OpenError;
+
+            public IDisposable Presenter;
 
             public readonly UniTaskCompletionSource<BasePopup> Opened = new();
 
@@ -60,7 +63,7 @@ namespace Template.Features.Popups
         }
 
         private readonly IPopupFactory _factory;
-        private readonly ILocalConfigService _localConfigService;
+        private readonly IPresenterFactory _presenterFactory;
 
         private readonly Dictionary<PopupType, PopupEntryBase> _entries = new();
         private readonly Dictionary<PopupType, PopupSlot> _slots = new();
@@ -75,10 +78,11 @@ namespace Template.Features.Popups
 
         public int OpenedCount => _slots.Count;
 
-        public PopupSystem(ILocalConfigService localConfigService, IPopupFactory factory)
+        public PopupSystem(IPopupFactory factory,
+            IPresenterFactory presenterFactory)
         {
-            _localConfigService = localConfigService;
             _factory = factory;
+            _presenterFactory = presenterFactory;
         }
 
         public bool IsOpen(PopupType popupType)
@@ -86,11 +90,10 @@ namespace Template.Features.Popups
             return _slots.TryGetValue(popupType, out PopupSlot slot) && slot.State == PopupState.Opened;
         }
 
-        public void Init()
+        public void Init(PopupConfig config)
         {
             _entries.Clear();
 
-            PopupConfig config = _localConfigService.GetConfig<PopupConfig>();
             foreach (PopupEntryBase entry in config.Entries)
             {
                 RegisterEntry(entry);
@@ -118,6 +121,22 @@ namespace Template.Features.Popups
             return OpenInternal<TPopup, TPayload>(ResolvePopupType<TPopup>(), payload);
         }
 
+        public UniTask<TPopup> Open<TPopup, TPayload, TView, TPresenter>(TPayload payload)
+            where TPopup : BasePopupT<TPayload>
+            where TPayload : IPopupPayload
+            where TView : class
+            where TPresenter : class, IPopupPresenter<TPayload>
+        {
+            return OpenInternal<TPopup, TPayload>(ResolvePopupType<TPopup>(), payload, popup =>
+            {
+                if (popup is not TView view)
+                    throw new InvalidOperationException(
+                        $"{popup.GetType().Name} must implement {typeof(TView).Name}.");
+
+                return _presenterFactory.Create<TPresenter, TView>(view);
+            });
+        }
+
         public UniTask<TResult> OpenForResult<TPopup, TResult>()
             where TPopup : BasePopupTR<EmptyPopupPayload, TResult>
         {
@@ -140,7 +159,8 @@ namespace Template.Features.Popups
             return await popup.ResultTask;
         }
 
-        private async UniTask<TPopup> OpenInternal<TPopup, TPayload>(PopupType popupType, TPayload payload)
+        private async UniTask<TPopup> OpenInternal<TPopup, TPayload>(PopupType popupType, TPayload payload,
+            Func<TPopup, IPopupPresenter<TPayload>> createPresenter = null)
             where TPopup : BasePopup
             where TPayload : IPopupPayload
         {
@@ -152,7 +172,7 @@ namespace Template.Features.Popups
             while (true)
             {
                 if (!_slots.TryGetValue(popupType, out PopupSlot slot))
-                    return await CreateAndOpen<TPopup, TPayload>(popupType, entry, payload);
+                    return await CreateAndOpen<TPopup, TPayload>(popupType, entry, payload, createPresenter);
 
                 switch (slot.State)
                 {
@@ -170,7 +190,13 @@ namespace Template.Features.Popups
                     case PopupState.Opened:
                     {
                         TPopup popup = Cast<TPopup>(slot.Popup);
-                        await slot.RunExclusive(() => ActivateAsync(popup, payload));
+                        await slot.RunExclusive(async () =>
+                        {
+                            await ActivateAsync(popup, payload);
+
+                            if (slot.Presenter is IPopupPresenter<TPayload> presenter)
+                                await presenter.Activate(payload);
+                        });
                         return popup;
                     }
 
@@ -184,7 +210,7 @@ namespace Template.Features.Popups
         }
 
         private async UniTask<TPopup> CreateAndOpen<TPopup, TPayload>(PopupType popupType,
-            PopupEntryBase entry, TPayload payload)
+            PopupEntryBase entry, TPayload payload, Func<TPopup, IPopupPresenter<TPayload>> createPresenter)
             where TPopup : BasePopup
             where TPayload : IPopupPayload
         {
@@ -207,7 +233,18 @@ namespace Template.Features.Popups
                 popup.SetCloseHandler(HandleCloseExternal);
                 popup.NotifyOpening();
 
+                if (createPresenter != null)
+                {
+                    IPopupPresenter<TPayload> presenter = createPresenter(popup);
+                    slot.Presenter = presenter; // до Init, чтобы catch мог его освободить
+                    presenter.Init();
+                }
+
                 await ActivateAsync(popup, payload);
+
+                if (slot.Presenter is IPopupPresenter<TPayload> created)
+                    await created.Activate(payload);
+
                 await popup.Show();
 
                 slot.State = PopupState.Opened;
@@ -216,6 +253,8 @@ namespace Template.Features.Popups
             catch (Exception e)
             {
                 _slots.Remove(popupType);
+                DisposePresenter(slot);
+
                 if (popup != null)
                     _factory.Release(popup);
 
@@ -331,11 +370,40 @@ namespace Template.Features.Popups
                 slot.Popup.NotifyClosed();
                 RaiseEvent(PopupClosed, slot.Popup);
 
+                DisposePresenter(slot);
+
                 _factory.Release(slot.Popup);
                 slot.Closed.TrySetResult();
 
                 if (_slots.Count == 0)
                     RaiseEvent(AllClosed);
+            }
+        }
+
+        /// <summary>
+        /// Вызывается контейнером при выгрузке контекста (сцены): освобождает презентеры открытых попапов.
+        /// Сами попапы уничтожаются вместе со сценой.
+        /// </summary>
+        public void Dispose()
+        {
+            foreach (PopupSlot slot in _slots.Values)
+                DisposePresenter(slot);
+
+            _slots.Clear();
+        }
+
+        private static void DisposePresenter(PopupSlot slot)
+        {
+            IDisposable presenter = slot.Presenter;
+            slot.Presenter = null;
+
+            try
+            {
+                presenter?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
             }
         }
 

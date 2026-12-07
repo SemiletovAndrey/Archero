@@ -1,11 +1,13 @@
 ﻿using Cysharp.Threading.Tasks;
+using Gameplay.Features.Stages;
+using Gameplay.Features.Stages.Presenters;
 using Gameplay.Features.StateMachine;
 using Gameplay.Scripts;
 using Persistance.Features.LevelProgression;
 using Persistance.Features.User.Features.JsonUser;
 using Template.Features.DataStorage;
-using Template.Features.GameStateMachine;
 using Template.Features.NewInputFeature;
+using Template.Features.Popups;
 using UnityEngine;
 
 namespace Gameplay.Features.GameplayStates
@@ -15,39 +17,31 @@ namespace Gameplay.Features.GameplayStates
         private readonly ILevelProgressionService _levelProgressionService;
         private readonly ILevelSelectionService _levelSelectionService;
         private readonly IDataProvider<PlayerData> _dataProvider;
-        private readonly IGameStateMachine _gameStateMachine;
+        private readonly IPopupSystem _popupSystem;
 
         public WinState(IInputProviderManager inputProviderManager, ILevelProgressionService levelProgressionService,
             ILevelSelectionService levelSelectionService, IDataProvider<PlayerData> dataProvider,
-            IGameStateMachine gameStateMachine) : base(inputProviderManager)
+            IPopupSystem popupSystem) : base(inputProviderManager)
         {
             _levelProgressionService = levelProgressionService;
             _levelSelectionService = levelSelectionService;
             _dataProvider = dataProvider;
-            _gameStateMachine = gameStateMachine;
+            _popupSystem = popupSystem;
         }
 
         public override void Enter()
         {
             base.Enter();
-
-            Debug.Log($"WIN");
-
+            
             _levelProgressionService.AddLevelToCompleted(_levelSelectionService.Level);
 
             _dataProvider.SaveAsync().Forget();
 
-            ResetToMenu().Forget();
+            _popupSystem.Open<WinPopup, EmptyPopupPayload, IWinPopupView, WinPopupPresenter>(new());
         }
 
         public void Update(float deltaTime)
         {
-        }
-
-        private async UniTask ResetToMenu()
-        {
-            await UniTask.WaitForSeconds(5);
-            _gameStateMachine.Enter<MenuState>();
         }
     }
 }

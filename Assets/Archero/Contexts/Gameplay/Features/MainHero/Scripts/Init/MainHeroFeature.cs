@@ -11,5 +11,11 @@ namespace Gameplay.Features.MainHero
             BindAsSingle<IMainHeroHolderService, MainHeroHolderService>();
             Container.BindInterfacesAndSelfTo<HeroBrainBuilder>().AsSingle();
         }
+
+        protected override UniTask InitServices()
+        {
+            ResolveAs<IMainHeroHolderService, MainHeroHolderService>().Init();
+            return base.InitServices();
+        }
     }
 }

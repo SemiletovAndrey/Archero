@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Persistance.Features.User.Features.JsonUser;
-using Persistance.Features.Wallet;
-using Template.Features.DataStorage;
 using Template.Features.GameFlow.Scripts;
 using Template.Features.Popups;
 using Template.Features.SceneLoader;
@@ -18,19 +15,17 @@ namespace Template.Features.GameStateMachine
 
         private readonly ISceneLoader _sceneLoader;
         private readonly IFeatureInitializer _featureInitializer;
-        private readonly IPopupSystem _popupSystem;
         private readonly ILoadingSystem _loadingSystem;
 
         private LoadedScene _scene;
 
         public MenuState(
             ISceneLoader sceneLoader,
-            IFeatureInitializer featureInitializer, ILoadingSystem loadingSystem, IPopupSystem popupSystem)
+            IFeatureInitializer featureInitializer, ILoadingSystem loadingSystem)
         {
             _sceneLoader = sceneLoader;
             _featureInitializer = featureInitializer;
             _loadingSystem = loadingSystem;
-            _popupSystem = popupSystem;
         }
 
         public async UniTask Enter(CancellationToken lifetime)
@@ -59,16 +54,6 @@ namespace Template.Features.GameStateMachine
 
             LoadedScene scene = _scene;
             _scene = null;
-
-            try
-            {
-                await _popupSystem.CloseAll();
-                _popupSystem.UnloadAll();
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-            }
 
             try
             {

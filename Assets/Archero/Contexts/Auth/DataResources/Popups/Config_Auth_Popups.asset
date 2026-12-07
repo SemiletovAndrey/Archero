@@ -10,15 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa5a168855ef467e9cb58f15995efcca, type: 3}
-  m_Name: Config_Popup_Container
-  m_EditorClassIdentifier: Assembly_Template::Template.Features.Popups.Scripts.PopupConfig
-  _entries:
-  - Type: 1
-    Pooled: 1
-    Prefab:
-      m_AssetGUID: ddef54aecd562c44881443edb2a33be4
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 1
-    KeepLoaded: 1
+  m_Name: Config_Auth_Popups
+  m_EditorClassIdentifier: Assembly-CSharp::Template.Features.Popups.PopupConfig
+  _addressableEntries: []
