@@ -1,5 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
+using Gameplay.Features.EntityCore.Features.LifeCycle;
 using Gameplay.Features.Stages.Presenters;
+using Persistance.Features.GameLoopFeature;
 using Template.Features.Presenters;
 using Template.Features.UIExtensions;
 
@@ -9,8 +11,9 @@ namespace Gameplay.Features.Hud
     {
         private readonly IPresenterFactory _presenterFactory;
         private readonly IHudView _view;
-        
-        private StagePresenter _presenter;
+
+        private StagePresenter _stagePresenter;
+        private EntityHealthDisplayPresenter _entityHealthDisplayPresenter;
 
         public HudScreenPresenter(IPresenterFactory presenterFactory, IHudView view)
         {
@@ -20,8 +23,8 @@ namespace Gameplay.Features.Hud
 
         public void Init()
         {
-            _presenter = _presenterFactory.Create<StagePresenter, IconTextView>(_view.StageIconTextView);
-            _presenter.Init();
+            CreateStagePresenter();
+            CreateHealthBarDisplayPresenter();
         }
 
         public UniTask Activate(HudScreenPayload payload)
@@ -31,7 +34,20 @@ namespace Gameplay.Features.Hud
 
         public void Dispose()
         {
-            
+        }
+
+        private void CreateStagePresenter()
+        {
+            _stagePresenter = _presenterFactory.Create<StagePresenter, IconTextView>(_view.StageIconTextView);
+            _stagePresenter.Init();
+        }
+
+        private void CreateHealthBarDisplayPresenter()
+        {
+            _entityHealthDisplayPresenter =
+                _presenterFactory.Create<EntityHealthDisplayPresenter, IEntitiesHealthDisplay>(
+                    _view.EntitiesHealthDisplay);
+            _stagePresenter.Init();
         }
     }
 }

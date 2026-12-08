@@ -22,6 +22,13 @@ namespace Template.Features.UIExtensions
             Add(element);
             return element;
         }
+        
+        public TElement Create(TElement prefab)
+        {
+            TElement element = _classFactory.CreateMonoBehaviour(prefab, Parent);
+            Add(element);
+            return element;
+        }
  
         public void Clear()
         {
@@ -32,6 +39,14 @@ namespace Template.Features.UIExtensions
                 Remove(element);
                 Destroy(element.gameObject);
             }
+        }
+        
+        public void Release(TElement element)
+        {
+            Remove(element);
+
+            if (element != null)
+                Destroy(element.gameObject);
         }
         
         protected virtual TElement Spawn()

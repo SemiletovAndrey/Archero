@@ -4,15 +4,17 @@ using Zenject;
 
 namespace Persistance.Features.GameLoopFeature
 {
-    public class GameplayLoopService : ITickable, IFixedTickable
+    public class GameplayLoopService : ITickable, ILateTickable, IFixedTickable
     {
         private readonly List<IGameUpdatable> _updatables;
+        private readonly List<IGameLateUpdatable> _lateUpdatables;
         private readonly List<IGameFixedUpdatable> _fixedUpdatables;
         private bool _isRunning;
 
-        public GameplayLoopService([InjectOptional] List<IGameUpdatable> updatables, [InjectOptional] List<IGameFixedUpdatable> fixedUpdatables)
+        public GameplayLoopService([InjectOptional] List<IGameUpdatable> updatables,[InjectOptional] List<IGameLateUpdatable> lateUpdatables, [InjectOptional] List<IGameFixedUpdatable> fixedUpdatables)
         {
             _updatables = updatables ?? new List<IGameUpdatable>();
+            _lateUpdatables = lateUpdatables ?? new List<IGameLateUpdatable>();
             _fixedUpdatables = fixedUpdatables ?? new List<IGameFixedUpdatable>();
         }
 
@@ -37,6 +39,16 @@ namespace Persistance.Features.GameLoopFeature
             var dt = Time.fixedDeltaTime;
             for (var i = 0; i < _fixedUpdatables.Count; i++)
                 _fixedUpdatables[i].FixedUpdate(dt);
+        }
+
+        public void LateTick()
+        {
+            if (!_isRunning)
+                return;
+
+            var dt = Time.deltaTime;
+            for (var i = 0; i < _lateUpdatables.Count; i++)
+                _lateUpdatables[i].LateUpdate(dt);
         }
     }
 }

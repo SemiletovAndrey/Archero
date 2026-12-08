@@ -31,6 +31,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1983885840007282182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1380686440361063066
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4677774009929698164}
+  m_Layer: 6
+  m_Name: HealthBarPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 5721338939258241955, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4677774009929698164
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380686440361063066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.23, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8468486764464170444}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1445306957515889445
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -243,7 +274,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: _exposed.Array.size
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: '_views.Array.data[0]'
@@ -274,6 +305,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1863980999231208599}
     - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
+      propertyPath: '_exposed.Array.data[3]'
+      value: 
+      objectReference: {fileID: 7869842671364153540}
+    - target: {fileID: 4838010239395573067, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       propertyPath: _registrators.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -292,6 +327,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 732499720321221276, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4677774009929698164}
     - targetCorrespondingSourceObject: {fileID: 7216010066672326998, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1406383640746654926}
@@ -314,6 +352,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5389213347726516393, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
       insertIndex: -1
       addedObject: {fileID: -5096658917209340349}
+    - targetCorrespondingSourceObject: {fileID: 5389213347726516393, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7869842671364153540}
   m_SourcePrefab: {fileID: 100100000, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
 --- !u!114 &1863980999231208599 stripped
 MonoBehaviour:
@@ -427,3 +468,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.LifeCycle.CollidersDisabledOnDeath
   _items:
   - {fileID: 24845905686792942}
+--- !u!114 &7869842671364153540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3847784621037209593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa627ef63a4e4c2aad68a903b7c2208c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.LifeCycle.HealthBarPoint
+  Transform: {fileID: 4677774009929698164}
+--- !u!4 &8468486764464170444 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 732499720321221276, guid: 3181d85784d49ed4ca1ef04b0ccd3f47, type: 3}
+  m_PrefabInstance: {fileID: 9199806502622865232}
+  m_PrefabAsset: {fileID: 0}

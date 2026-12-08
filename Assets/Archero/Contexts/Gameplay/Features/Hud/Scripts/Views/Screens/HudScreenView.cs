@@ -1,15 +1,15 @@
 ﻿using Cysharp.Threading.Tasks;
+using Gameplay.Features.EntityCore.Features.LifeCycle;
 using Template.Features.ScreenNavigator;
 using Template.Features.UIExtensions;
-using Template.Features.UILoader;
 using UnityEngine;
-using Zenject;
 
 namespace Gameplay.Features.Hud
 {
     public class HudScreenView : AnimatedActivatableScreen<HudScreenPayload>, IHudView
     {
         [field: SerializeField] public IconTextView StageIconTextView { get; private set; }
+        [field: SerializeField] public EntitiesHealthDisplay EntitiesHealthDisplay { get; private set; }
 
         public override UniTask Activate(HudScreenPayload data)
         {

@@ -839,10 +839,7 @@ MonoBehaviour:
   _title: {fileID: 1690958722598619405}
   _restartButton: {fileID: 3924011301575159544}
   _exitButton: {fileID: 6013976242387099633}
-  _stars:
-  - {fileID: 7626185569049115208}
-  - {fileID: 6066552643774578693}
-  - {fileID: 7886310429085788828}
+  _stars: []
   _starDuration: 0.3
   _starDelay: 0.1
 --- !u!1 &6177031699615236493

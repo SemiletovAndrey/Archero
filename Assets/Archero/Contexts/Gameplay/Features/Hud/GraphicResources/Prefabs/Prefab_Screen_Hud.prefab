@@ -52,6 +52,61 @@ MonoBehaviour:
   ConformX: 1
   ConformY: 1
   Logging: 0
+--- !u!1 &3476653379218007534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7754706649228477020}
+  - component: {fileID: 3459592678554906317}
+  m_Layer: 5
+  m_Name: EntitiesHealthDisplay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7754706649228477020
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476653379218007534}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 933238246643222778}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3459592678554906317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476653379218007534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10de265fea934a14b1eae429a55d786f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.EntityCore.Features.LifeCycle.EntitiesHealthDisplay
+  _parent: {fileID: 7754706649228477020}
+  _prefab: {fileID: 5668165449852914011, guid: 634538cabb80bc74e8e24c00186fc9f2, type: 3}
+  _barPrefabs:
+  - Type: 1
+    Prefab: {fileID: 5898140607180002864, guid: 91bec9b2b6a99ec45b1663a91cff1b28, type: 3}
+  - Type: 2
+    Prefab: {fileID: 2903727119186976674, guid: d3833fed7010f1241b443e8216a6c94d, type: 3}
 --- !u!1 &4456309760436024459
 GameObject:
   m_ObjectHideFlags: 0
@@ -80,6 +135,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 7754706649228477020}
   - {fileID: 3253150947233909368}
   m_Father: {fileID: 3525584529673410771}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -200,6 +256,7 @@ MonoBehaviour:
     ScaleEase: 5
     IgnoreTimeScale: 1
   <StageIconTextView>k__BackingField: {fileID: 2979177091641899176}
+  <EntitiesHealthDisplay>k__BackingField: {fileID: 3459592678554906317}
 --- !u!222 &373107779162299201
 CanvasRenderer:
   m_ObjectHideFlags: 0
