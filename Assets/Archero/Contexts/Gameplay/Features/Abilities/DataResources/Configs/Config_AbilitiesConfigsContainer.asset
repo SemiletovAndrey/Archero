@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92fbd2e97d6947a98b4014db823bdef1, type: 3}
+  m_Name: Config_AbilitiesConfigsContainer
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.Abilities.AbilitiesConfigsContainer
+  _abilitiesConfigs:
+  - {fileID: 11400000, guid: 1aef34e12f5647f44b60686641c58cb1, type: 2}
+  - {fileID: 11400000, guid: eb0102d2ad6c5f641a377d923cd24b90, type: 2}
+  - {fileID: 11400000, guid: bbd78cc1461fb2f41b2db0e86c82ff8a, type: 2}
+  - {fileID: 11400000, guid: 343b1ae45abe97847876b8b74bd9419a, type: 2}

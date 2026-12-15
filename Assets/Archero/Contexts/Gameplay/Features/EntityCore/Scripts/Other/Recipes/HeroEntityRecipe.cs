@@ -1,13 +1,15 @@
-﻿using Gameplay.Features.AI;
+﻿using System;
+using Gameplay.Features.AI;
 using Gameplay.Features.ApplyDamage;
 using Gameplay.Features.EntityCore.Features.Attack;
+using Gameplay.Features.EntityCore.Features.StatsFeature;
 using Gameplay.Features.LifeCycle;
 using Gameplay.Features.MainHero;
 using Gameplay.Features.MovementFeature;
 using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
-using Template.Features.Config.Local;
 using Template.Scripts.Utils;
+using Gameplay.Features.Abilities;
 
 namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 {
@@ -16,11 +18,11 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
         private readonly IEntityFactory _entityFactory;
 
         private HeroEntityConfig _heroEntityConfig;
-        
+
         public HeroEntityRecipe(IEntityFactory entityFactory, IEntityConfigService entityConfigService)
         {
             _entityFactory = entityFactory;
-            
+
             _heroEntityConfig = entityConfigService.Get<HeroEntityConfig>(Type);
         }
 
@@ -37,7 +39,7 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .Add(new IsMoving())
                 .AddSystem(new RigidbodyMovementSystem())
                 .AddSystem(new RigidbodyRotationSystem());
-            
+
             //Health
             entity
                 .Add(new MaxHealth(_heroEntityConfig.MaxHealth))
@@ -55,7 +57,7 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .AddSystem(new DeathProcessTimerSystem())
                 .AddSystem(new DisableCollidersOnDeathSystem())
                 .AddSystem(new SelfReleaseSystem());
-            
+
             //Attack
             entity
                 .Add(new AttackProcessInitialTime(_heroEntityConfig.AttackProcessTime))
@@ -79,7 +81,18 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .AddSystem(new InstantsShootSystem(_entityFactory))
                 .AddSystem(new AttackCancelSystem())
                 .AddSystem(new AttackCooldownTimerSystem());
-            
+
+            //Stats
+            entity.Add(new Stats()
+                    .Add(StatType.MaxHealth, _heroEntityConfig.MaxHealth)
+                    .Add(StatType.MoveSpeed, _heroEntityConfig.MoveSpeed)
+                    .Add(StatType.Damage, _heroEntityConfig.InstantAttackDamage))
+                .AddSystem(new StatBindingSystem(StatType.MoveSpeed, e => e.Get<MoveSpeed>()))
+                .AddSystem(new StatBindingSystem(StatType.Damage, e => e.Get<InstantAttackDamage>()))
+                .AddSystem(new MaxHealthStatSynchronizerSystem());
+
+            entity.Add(new AbilitiesList());
+
             IsDead isDead = entity.Get<IsDead>();
             IsMoving isMoving = entity.Get<IsMoving>();
             CurrentHealth currentHealth = entity.Get<CurrentHealth>();
@@ -92,14 +105,14 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 
             CanRotate canRotate = new CanRotate();
             canRotate.Add(new FuncCondition(() => !isDead.Value));
-            
+
             MustDie mustDie = new MustDie();
             mustDie.Add(new FuncCondition(() => currentHealth.Value <= 0));
-            
+
             MustSelfRelease mustSelfRelease = new MustSelfRelease();
             mustSelfRelease.Add(new FuncCondition(() => isDead.Value))
                 .Add(new FuncCondition(() => inDeathProcess.Value == false));
-            
+
             CanApplyDamage canApplyDamage = new CanApplyDamage();
             canApplyDamage.Add(new FuncCondition(() => !isDead.Value));
 
@@ -108,11 +121,11 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
             canStartAttack.Add(new FuncCondition(() => !inAttackProcess.Value));
             canStartAttack.Add(new FuncCondition(() => !isMoving.Value));
             canStartAttack.Add(new FuncCondition(() => !inAttackCooldown.Value));
-            
+
             MustCancelAttack mustCancelAttack = new MustCancelAttack(LogicOperation.Or);
             mustCancelAttack.Add(new FuncCondition(() => isDead.Value));
             mustCancelAttack.Add(new FuncCondition(() => isMoving.Value));
-            
+
             MustDieTriggers mustDieTriggers = new MustDieTriggers();
             mustDieTriggers.On(currentHealth);
 

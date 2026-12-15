@@ -1,4 +1,5 @@
-﻿using Gameplay.Features.AI;
+﻿using Gameplay.Features.Abilities;
+using Gameplay.Features.AI;
 using Gameplay.Features.EntityCore;
 using Gameplay.Features.GameplayStates;
 using Gameplay.Features.MainHero;
@@ -9,7 +10,6 @@ using Template.Features.ClassFactory;
 using Template.Features.GameFlow.Scripts;
 using Template.Features.Popups;
 using Template.Features.ProjectInit;
-using UnityEngine;
 
 namespace Gameplay.Scripts
 {
@@ -33,6 +33,7 @@ namespace Gameplay.Scripts
             AddFeature<GameLoopFeature>();
             AddFeature<GameplayEntityCoreFeature>();
             AddFeature<AiBrainFeature>();
+            AddFeature<AbilitiesFeature>();
             AddFeature<MainHeroFeature>();
             AddFeature<GameplayStatesFeature>();
             AddFeature<StageFeature>();

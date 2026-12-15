@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e346816e4642eeb7e88b7f4286fa65, type: 3}
+  m_Name: Config_IncreaseMoveSpeed2
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Features.Abilities.StatChangeAbilityConfig
+  <ID>k__BackingField: MoveSpeed2
+  <Name>k__BackingField: Move Speed
+  <Description>k__BackingField: Add Move speed
+  <Icon>k__BackingField: {fileID: 21300000, guid: fc878b913e1dd4a4fbe2c010fae9942f, type: 3}
+  <StatType>k__BackingField: 2
+  <Operation>k__BackingField: 2
+  <Value>k__BackingField: 0.2
