@@ -5,7 +5,7 @@ namespace Template.Features.Popups
 {
     public interface IPopupPresenter<in TPayload> : IDisposable
     {
-        void Init();
-        UniTask Activate(TPayload payload);
+        public void Init();
+        public UniTask Activate(TPayload payload);
     }
 }

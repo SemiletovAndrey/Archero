@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using Template.Features.Config.Local;
 using Template.Features.Presenters;
 using UnityEngine;
 
@@ -236,7 +235,7 @@ namespace Template.Features.Popups
                 if (createPresenter != null)
                 {
                     IPopupPresenter<TPayload> presenter = createPresenter(popup);
-                    slot.Presenter = presenter; // до Init, чтобы catch мог его освободить
+                    slot.Presenter = presenter;
                     presenter.Init();
                 }
 

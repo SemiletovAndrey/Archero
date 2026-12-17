@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6b4accac0b672a41a83fbc462d4e309
+    m_Address: Prefab_SelectionAbilityPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce5d2550bf242854ab4aead55b1aa6b2
     m_Address: Prefab_Popup_Defeat
     m_ReadOnly: 0

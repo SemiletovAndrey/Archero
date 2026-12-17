@@ -29,13 +29,6 @@ namespace Gameplay.Features.MainHero
             Entity hero = _entityFactory.Create(EntityType.Hero, position);
             _brainsFactory.Create(hero, EntityType.Hero);
             
-            AbilitiesConfigsContainer abilitiesConfigsContainer = _localConfigService.GetConfig<AbilitiesConfigsContainer>();
-
-            _abilityService.Give(abilitiesConfigsContainer.AbilitiesConfigs[0], hero);
-            _abilityService.Give(abilitiesConfigsContainer.AbilitiesConfigs[0], hero);
-            _abilityService.Give(abilitiesConfigsContainer.AbilitiesConfigs[0], hero);
-            _abilityService.Give(abilitiesConfigsContainer.AbilitiesConfigs[0], hero);
-            
             return hero;
         }
     }

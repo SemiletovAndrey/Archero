@@ -31,3 +31,12 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     KeepLoaded: 0
+  - Type: 3
+    Pooled: 1
+    Prefab:
+      m_AssetGUID: b6b4accac0b672a41a83fbc462d4e309
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    KeepLoaded: 0

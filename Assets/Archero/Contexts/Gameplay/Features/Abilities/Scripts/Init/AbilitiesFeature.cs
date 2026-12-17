@@ -1,4 +1,5 @@
-﻿using Template.Features.ProjectInit;
+﻿using Gameplay.Features.Abilities.Scripts.Other.Features.AbilitiesDroping;
+using Template.Features.ProjectInit;
 
 namespace Gameplay.Features.Abilities
 {
@@ -8,6 +9,9 @@ namespace Gameplay.Features.Abilities
         {
             BindAsSingle<IAbilityFactory, AbilityFactory>();
             BindAsSingle<IAbilityService, AbilityService>();
+            
+            BindAsSingle<IAbilityDroppingRulesService, AbilityDroppingRulesService>();
+            BindAsSingle<IAbilityDropService, AbilityDropService>();
         }
     }
 }

@@ -5,5 +5,6 @@
         None = 0,
         Win = 1,
         Defeat = 2,
+        LevelUpAbilities = 3,
     }
 }
