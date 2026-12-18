@@ -1,5 +1,6 @@
 ﻿using Gameplay.Features.LifeCycle;
 using Gameplay.Features.MainHero;
+using Gameplay.Features.Pause;
 using Gameplay.Features.Stages;
 using Gameplay.Scripts;
 using Persistance.Features.LevelProgression;
@@ -21,13 +22,16 @@ namespace Gameplay.Features.GameplayStates
         private readonly IDataProvider<PlayerData> _dataProvider;
         private readonly IGameStateMachine _gameStateMachine;
         private readonly IInputProviderManager _inputProviderManager;
+        private readonly IPauseService _pauseService;
         private readonly IMainHeroHolderService _mainHeroHolderService;
         private readonly IPopupSystem _popupSystem;
 
         public GameplayStatesFactory(IPreparationTriggerService preparationTriggerService,
-            IStageProviderService stageProviderService, ILevelProgressionService levelProgressionService, 
+            IStageProviderService stageProviderService, ILevelProgressionService levelProgressionService,
             IDataProvider<PlayerData> dataProvider,
-            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager, IMainHeroHolderService mainHeroHolderService, ILevelSelectionService levelSelectionService, IPopupSystem popupSystem)
+            IGameStateMachine gameStateMachine, IInputProviderManager inputProviderManager,
+            IMainHeroHolderService mainHeroHolderService, ILevelSelectionService levelSelectionService,
+            IPopupSystem popupSystem, IPauseService pauseService)
         {
             _preparationTriggerService = preparationTriggerService;
             _stageProviderService = stageProviderService;
@@ -37,6 +41,7 @@ namespace Gameplay.Features.GameplayStates
             _mainHeroHolderService = mainHeroHolderService;
             _levelSelectionService = levelSelectionService;
             _popupSystem = popupSystem;
+            _pauseService = pauseService;
             _levelProgressionService = levelProgressionService;
         }
 
@@ -52,18 +57,19 @@ namespace Gameplay.Features.GameplayStates
 
         public WinState CreateWinState()
         {
-            return new WinState(_inputProviderManager, _levelProgressionService, _levelSelectionService, _dataProvider, _popupSystem);
+            return new WinState(_inputProviderManager, _pauseService, _levelProgressionService, _levelSelectionService,
+                _dataProvider, _popupSystem);
         }
 
         public DefeatState CreateDefeatState()
         {
-            return new DefeatState(_inputProviderManager, _gameStateMachine, _popupSystem);
+            return new DefeatState(_inputProviderManager, _pauseService, _gameStateMachine, _popupSystem);
         }
 
         public GameplayStateMachine CreateGameplayStateMachine()
         {
             GameplayStateMachine coreLoopState = CreateCoreLoopState();
-            
+
             DefeatState defeatState = CreateDefeatState();
             WinState winState = CreateWinState();
 
@@ -82,14 +88,14 @@ namespace Gameplay.Features.GameplayStates
                 }));
 
             GameplayStateMachine gameplayCycle = new GameplayStateMachine();
-            
+
             gameplayCycle.AddState(coreLoopState);
             gameplayCycle.AddState(defeatState);
             gameplayCycle.AddState(winState);
-            
+
             gameplayCycle.AddTransition(coreLoopState, winState, coreLoopToWinStateCondition);
             gameplayCycle.AddTransition(coreLoopState, defeatState, coreLoopToDefeatStateCondition);
-            
+
             return gameplayCycle;
         }
 
@@ -106,13 +112,13 @@ namespace Gameplay.Features.GameplayStates
                 _stageProviderService.CurrentStageResult.Value == StageResults.Completed);
 
             GameplayStateMachine coreLoopState = new GameplayStateMachine();
-            
+
             coreLoopState.AddState(preparationState);
             coreLoopState.AddState(stageProcessState);
-            
+
             coreLoopState.AddTransition(preparationState, stageProcessState, preparationStateCondition);
             coreLoopState.AddTransition(stageProcessState, preparationState, stageProcessToPreparationCondition);
-            
+
             return coreLoopState;
         }
     }

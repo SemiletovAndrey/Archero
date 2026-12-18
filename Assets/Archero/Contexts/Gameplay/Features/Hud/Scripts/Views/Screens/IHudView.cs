@@ -7,5 +7,6 @@ namespace Gameplay.Features.Hud
     {
         public IconTextView StageIconTextView { get; }
         public EntitiesHealthDisplay EntitiesHealthDisplay { get; }
+        public BarWithText ExperienceBarWithText { get; }
     }
 }

@@ -16,6 +16,7 @@ namespace Gameplay.Features.Hud
     {
         [field: SerializeField] public IconTextView StageIconTextView { get; private set; }
         [field: SerializeField] public EntitiesHealthDisplay EntitiesHealthDisplay { get; private set; }
+        [field: SerializeField] public BarWithText ExperienceBarWithText { get; private set; }
 
         private IPopupSystem _popupSystem;
         private IMainHeroHolderService _mainHeroHolderService;
@@ -40,7 +41,7 @@ namespace Gameplay.Features.Hud
         [ContextMenu("Show abilities")]
         public void ShowAbilities()
         {
-            _mainHeroHolderService.MainHero.Get<Experience>().Value += 1000;
+            _mainHeroHolderService.MainHero.Get<Experience>().Value += 440;
         }
     }
 }

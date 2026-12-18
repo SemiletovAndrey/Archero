@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using Gameplay.Features.Abilities.Presenters;
 using Gameplay.Features.EntityCore.Features.LevelUp;
 using Gameplay.Features.MainHero;
+using Gameplay.Features.Pause;
 using Persistance.Features.EntityCore;
 using Template.Features.Popups;
 
@@ -14,6 +15,7 @@ namespace Gameplay.Features.Abilities
     {
         private readonly IMainHeroHolderService _mainHeroHolderService;
         private readonly IPopupSystem _popupSystem;
+        private readonly IPauseService _pauseService;
 
         private Queue<int> _levelUpRequests = new();
         private bool _isSelectingAbility;
@@ -25,10 +27,11 @@ namespace Gameplay.Features.Abilities
         private CancellationTokenSource _cts;
 
         public DropAbilityOnMainHeroLevelUpService(IMainHeroHolderService mainHeroHolderService,
-            IPopupSystem popupSystem)
+            IPopupSystem popupSystem, IPauseService pauseService)
         {
             _mainHeroHolderService = mainHeroHolderService;
             _popupSystem = popupSystem;
+            _pauseService = pauseService;
         }
         
         public void Init()
@@ -80,6 +83,8 @@ namespace Gameplay.Features.Abilities
 
                     int level = _levelUpRequests.Dequeue();
 
+                    _pauseService.Pause();
+                    
                     var openedPopup = await _popupSystem
                         .Open<SelectionAbilityPopupView, AbilitySelectPopupPayload, ISelectionAbilityPopupView,
                             AbilitySelectPopupPresenter>(new(level))
@@ -88,6 +93,8 @@ namespace Gameplay.Features.Abilities
                     _abilityPopup = openedPopup;
 
                     await WaitForPopupClosedAsync(openedPopup, ct);
+                    
+                    _pauseService.Resume();
                 }
             }
             catch (OperationCanceledException)

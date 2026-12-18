@@ -3,6 +3,7 @@ using Gameplay.Features.AI;
 using Gameplay.Features.EntityCore;
 using Gameplay.Features.GameplayStates;
 using Gameplay.Features.MainHero;
+using Gameplay.Features.Pause;
 using Gameplay.Features.Stages;
 using Persistance.Features.EntityCore;
 using Persistance.Features.GameLoopFeature;
@@ -38,6 +39,7 @@ namespace Gameplay.Scripts
             AddFeature<GameplayStatesFeature>();
             AddFeature<StageFeature>();
             AddFeature<PopupsFeature>();
+            AddFeature<PauseFeature>();
         }
     }
 }

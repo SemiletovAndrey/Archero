@@ -31,6 +31,7 @@ namespace Gameplay.Features.GameplayStates
         public void Dispose()
         {
             _isRunning = false;
+            _gameplayStateMachine.Exit();
             _gameplayStateMachine.Dispose();
         }
     }
