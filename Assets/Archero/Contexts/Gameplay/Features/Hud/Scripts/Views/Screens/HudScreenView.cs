@@ -1,7 +1,9 @@
 ﻿using Cysharp.Threading.Tasks;
 using Gameplay.Features.Abilities;
 using Gameplay.Features.Abilities.Presenters;
+using Gameplay.Features.EntityCore.Features.LevelUp;
 using Gameplay.Features.EntityCore.Features.LifeCycle;
+using Gameplay.Features.MainHero;
 using Template.Features.Popups;
 using Template.Features.ScreenNavigator;
 using Template.Features.UIExtensions;
@@ -16,11 +18,13 @@ namespace Gameplay.Features.Hud
         [field: SerializeField] public EntitiesHealthDisplay EntitiesHealthDisplay { get; private set; }
 
         private IPopupSystem _popupSystem;
+        private IMainHeroHolderService _mainHeroHolderService;
 
         [Inject]
-        private void Construct(IPopupSystem popupSystem)
+        private void Construct(IPopupSystem popupSystem, IMainHeroHolderService mainHeroHolderService)
         {
             _popupSystem = popupSystem;
+            _mainHeroHolderService = mainHeroHolderService;
         }
 
         public override UniTask Activate(HudScreenPayload data)
@@ -36,9 +40,7 @@ namespace Gameplay.Features.Hud
         [ContextMenu("Show abilities")]
         public void ShowAbilities()
         {
-            _popupSystem
-                .Open<SelectionAbilityPopupView, EmptyPopupPayload, ISelectionAbilityPopupView,
-                    AbilitySelectPopupPresenter>(new());
+            _mainHeroHolderService.MainHero.Get<Experience>().Value += 1000;
         }
     }
 }

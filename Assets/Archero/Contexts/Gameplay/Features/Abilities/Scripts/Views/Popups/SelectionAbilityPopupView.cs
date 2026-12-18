@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Gameplay.Features.Abilities
 {
     [PopupType(PopupType.LevelUpAbilities)]
-    public class SelectionAbilityPopupView : AnimatedPopup<EmptyPopupPayload>, ISelectionAbilityPopupView
+    public class SelectionAbilityPopupView : AnimatedPopup<AbilitySelectPopupPayload>, ISelectionAbilityPopupView
     {
         public event Action SelectButtonClicked;
 
@@ -21,7 +21,7 @@ namespace Gameplay.Features.Abilities
 
         public SelectableAbilityListView SelectableAbilityListView => _selectableAbilityListView;
 
-        public override UniTask Activate(EmptyPopupPayload payload)
+        public override UniTask Activate(AbilitySelectPopupPayload payload)
         {
             _selectButton.AssignAction(OnSelectButtonClicked);
             return UniTask.CompletedTask;

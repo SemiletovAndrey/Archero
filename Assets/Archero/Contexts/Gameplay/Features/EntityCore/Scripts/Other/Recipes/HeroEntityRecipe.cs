@@ -10,18 +10,22 @@ using Gameplay.Features.TeamsFeature;
 using Persistance.Features.EntityCore;
 using Template.Scripts.Utils;
 using Gameplay.Features.Abilities;
+using Gameplay.Features.EntityCore.Features.LevelUp;
+using Template.Features.Config.Local;
 
 namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
 {
     public class HeroEntityRecipe : IEntityRecipe
     {
         private readonly IEntityFactory _entityFactory;
+        private readonly ILocalConfigService _localConfigService;
 
         private HeroEntityConfig _heroEntityConfig;
 
-        public HeroEntityRecipe(IEntityFactory entityFactory, IEntityConfigService entityConfigService)
+        public HeroEntityRecipe(IEntityFactory entityFactory, IEntityConfigService entityConfigService, ILocalConfigService localConfigService)
         {
             _entityFactory = entityFactory;
+            _localConfigService = localConfigService;
 
             _heroEntityConfig = entityConfigService.Get<HeroEntityConfig>(Type);
         }
@@ -92,6 +96,10 @@ namespace Gameplay.Features.EntityCore.Features.Scripts.Other.Recipes
                 .AddSystem(new MaxHealthStatSynchronizerSystem());
 
             entity.Add(new AbilitiesList());
+
+            entity.Add(new Experience())
+                .Add(new Level(1))
+                .AddSystem(new LevelUpSystem(_localConfigService.GetConfig<ExperienceForUpgradeLevelConfig>()));
 
             IsDead isDead = entity.Get<IsDead>();
             IsMoving isMoving = entity.Get<IsMoving>();

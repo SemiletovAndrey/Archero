@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Gameplay.Features.Abilities.Scripts.Other.Features.AbilitiesDroping;
+using Gameplay.Features.EntityCore.Features.LevelUp;
 using Gameplay.Features.MainHero;
 using Persistance.Features.EntityCore;
 using Template.Features.Popups;
@@ -8,7 +9,7 @@ using Template.Features.Presenters;
 
 namespace Gameplay.Features.Abilities.Presenters
 {
-    public class AbilitySelectPopupPresenter : IPopupPresenter<EmptyPopupPayload>
+    public class AbilitySelectPopupPresenter : IPopupPresenter<AbilitySelectPopupPayload>
     {
         private const int AbilitiesCount = 3;
 
@@ -26,6 +27,8 @@ namespace Gameplay.Features.Abilities.Presenters
         private List<SelectableAbilityPresenter> _presenters = new List<SelectableAbilityPresenter>();
         private SelectableAbilityPresenter _selectedPresenter;
 
+        private int _level;
+
         public AbilitySelectPopupPresenter(ISelectionAbilityPopupView abilityPopupView,
             IAbilityDropService abilityDropService, IPresenterFactory presenterFactory,
             IMainHeroHolderService mainHeroHolderService, IAbilityService abilityService)
@@ -40,7 +43,6 @@ namespace Gameplay.Features.Abilities.Presenters
         public void Init()
         {
             _entity = _mainHeroHolderService.MainHero;
-            _abilityPopupView.SetTitle(string.Format(Title, 2));
             _abilityPopupView.SetAdditionalText(SelectAbilityText);
             _abilityPopupView.SelectButtonOff();
 
@@ -62,8 +64,10 @@ namespace Gameplay.Features.Abilities.Presenters
             }
         }
 
-        public UniTask Activate(EmptyPopupPayload payload)
+        public UniTask Activate(AbilitySelectPopupPayload payload)
         {
+            _level = payload.Level;
+            _abilityPopupView.SetTitle(string.Format(Title, _level));
             return UniTask.CompletedTask;
         }
 
